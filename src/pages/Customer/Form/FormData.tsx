@@ -25,21 +25,11 @@ import { Input } from "@/components/ui/input";
 import { PatternFormat, type NumberFormatValues } from "react-number-format";
 import type { Customer } from "@/http/types/Customer/Customer";
 import { saveCustomer } from "@/http/customers/saveCustomer";
-import { isValidCPF, onlyDigits } from "@/lib/utils";
+import { onlyDigits } from "@/lib/utils";
 
 const schema = z.object({
   id: z.string().optional(),
   name: z.string().min(1, "Nome obrigatório"),
-  doc: z
-    .string()
-    .optional()
-    .refine((v) => (v ? (v.length === 11 ? isValidCPF(v) : true) : true), {
-      message: "CPF inválido",
-    }),
-  type_doc: z.string().optional(),
-  email: z.email("Email inválido").optional(),
-  social_name: z.string().optional(),
-  address: z.string().optional(),
   birthday: z.string().optional(),
   phone: z.string().refine(
     (v) => {
@@ -48,7 +38,6 @@ const schema = z.object({
     },
     { message: "Telefone inválido" }
   ),
-  gender: z.string().optional(),
 });
 
 type FormData = z.infer<typeof schema>;
@@ -66,14 +55,8 @@ export function FormData({ open, onClose, customer }: FormDataProps) {
     reValidateMode: "onChange",
     defaultValues: {
       name: "",
-      doc: "",
-      type_doc: "",
-      email: "",
-      social_name: "",
-      address: "",
       birthday: "",
       phone: "",
-      gender: "",
     },
   });
 
@@ -82,27 +65,15 @@ export function FormData({ open, onClose, customer }: FormDataProps) {
       form.reset({
         id: customer.id || undefined,
         name: customer.name || "",
-        doc: customer.doc ? onlyDigits(customer.doc) : "",
-        type_doc: customer.type_doc || "",
-        email: customer.email || "",
-        social_name: customer.social_name || "",
-        address: customer.address || "",
         birthday: customer.birthday || "",
         phone: customer.phone ? onlyDigits(customer.phone) : "",
-        gender: customer.gender || "",
       });
       return;
     }
     form.reset({
       name: "",
-      doc: "",
-      type_doc: "",
-      email: "",
-      social_name: "",
-      address: "",
       birthday: "",
       phone: "",
-      gender: "",
     });
     return;
   }, [customer]);
@@ -113,10 +84,6 @@ export function FormData({ open, onClose, customer }: FormDataProps) {
     const payload = {
       ...data,
       phone: onlyDigits(data.phone),
-      doc:
-        data.doc && onlyDigits(data.doc).length === 11
-          ? onlyDigits(data.doc)
-          : undefined,
     };
     await save(payload);
     onClose();
@@ -136,7 +103,7 @@ export function FormData({ open, onClose, customer }: FormDataProps) {
               </AlertDialogDescription>
             </AlertDialogHeader>
             <div className="grid grid-cols-2 gap-4">
-              <div className="col-span-1">
+              <div className="col-span-2 gap-4">
                 <FormField
                   control={form.control}
                   name="name"
@@ -151,111 +118,53 @@ export function FormData({ open, onClose, customer }: FormDataProps) {
                   )}
                 />
               </div>
-              <div className="col-span-1">
-                <FormField
-                  control={form.control}
-                  name="doc"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Documento</FormLabel>
-                      <FormControl>
-                        <PatternFormat
-                          format="###.###.###-##"
-                          mask="_"
-                          placeholder="000.000.000-00"
-                          customInput={Input}
-                          value={field.value || ""}
-                          onValueChange={(values: NumberFormatValues) =>
-                            field.onChange(values.value)
-                          }
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-              <div className="col-span-1">
-                <FormField
-                  control={form.control}
-                  name="type_doc"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Tipo de Documento</FormLabel>
-                      <FormControl>
-                        <Input type="text" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-              <div className="col-span-1">
-                <FormField
-                  control={form.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Email</FormLabel>
-                      <FormControl>
-                        <Input type="email" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-              <div className="col-span-1">
-                <FormField
-                  control={form.control}
-                  name="phone"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Telefone</FormLabel>
-                      <FormControl>
-                        {(() => {
-                          const digits = onlyDigits(field.value || "");
-                          const isMobile = digits.length > 10;
-                          const format = isMobile
-                            ? "(##) #####-####"
-                            : "(##) ####-####";
-                          const placeholder = isMobile
-                            ? "(11) 98765-4321"
-                            : "(11) 3456-7890";
-                          return (
-                            <PatternFormat
-                              format={format}
-                              mask="_"
-                              placeholder={placeholder}
-                              customInput={Input}
-                              value={field.value || ""}
-                              onValueChange={(values: NumberFormatValues) =>
-                                field.onChange(values.value)
-                              }
-                            />
-                          );
-                        })()}
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-              <div className="col-span-1">
-                <FormField
-                  control={form.control}
-                  name="birthday"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Data nascimento</FormLabel>
-                      <FormControl>
-                        <Input type="date" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
+              <FormField
+                control={form.control}
+                name="phone"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Telefone</FormLabel>
+                    <FormControl>
+                      {(() => {
+                        const digits = onlyDigits(field.value || "");
+                        const isMobile = digits.length > 10;
+                        const format = isMobile
+                          ? "(##) #####-####"
+                          : "(##) ####-####";
+                        const placeholder = isMobile
+                          ? "(11) 98765-4321"
+                          : "(11) 3456-7890";
+                        return (
+                          <PatternFormat
+                            format={format}
+                            mask="_"
+                            placeholder={placeholder}
+                            customInput={Input}
+                            value={field.value || ""}
+                            onValueChange={(values: NumberFormatValues) =>
+                              field.onChange(values.value)
+                            }
+                          />
+                        );
+                      })()}
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="birthday"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Data nascimento</FormLabel>
+                    <FormControl>
+                      <Input type="date" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </div>
             <AlertDialogFooter>
               <AlertDialogCancel onClick={onClose}>Cancelar</AlertDialogCancel>

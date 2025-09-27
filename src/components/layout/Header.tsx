@@ -40,8 +40,7 @@ export function Header({ sidebarToggle, setSidebarToggle }: NavbarProps) {
     <div
       className={`transform 
         transition-transform duration-1000 
-        ease-in-out w-50 bg-gray-800 fixed h-full px-4 py-2 
-        overflow-y-auto 
+        ease-in-out w-60 bg-gray-800 fixed h-full px-4 py-2 scrollbar-hide overflow-y-auto 
         ${sidebarToggle ? "-translate-x-full" : "translate-x-0"}`}
     >
       <div className="my-2 mb-4">
@@ -107,7 +106,7 @@ export function Header({ sidebarToggle, setSidebarToggle }: NavbarProps) {
               )}
             </div>
             <ul
-              className={`ml-4 mt-2 text-xs transition-all duration-300 ease-in-out overflow-hidden ${
+              className={`ml-4 mt-2 text-xs transition-all duration-300 ease-in-out scrollbar-hide ${
                 openDropdown === "hospedagem"
                   ? "max-h-96 opacity-100"
                   : "max-h-0 opacity-0"
@@ -183,7 +182,7 @@ export function Header({ sidebarToggle, setSidebarToggle }: NavbarProps) {
                 )}
               </div>
               <ul
-                className={`ml-4 mt-2 text-xs transition-all duration-300 ease-in-out overflow-hidden ${
+                className={`ml-4 mt-2 text-xs transition-all duration-300 ease-in-out scrollbar-hide ${
                   openDropdown === "reports"
                     ? "max-h-96 opacity-100"
                     : "max-h-0 opacity-0"
@@ -238,7 +237,7 @@ export function Header({ sidebarToggle, setSidebarToggle }: NavbarProps) {
                   )}
                 </div>
                 <ul
-                  className={`ml-4 mt-2 text-xs transition-all duration-300 ease-in-out overflow-hidden ${
+                  className={`ml-4 mt-2 text-xs transition-all duration-300 ease-in-out scrollbar-hide ${
                     openDropdown === "finance"
                       ? "max-h-96 opacity-100"
                       : "max-h-0 opacity-0"

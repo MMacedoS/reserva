@@ -98,7 +98,7 @@ const schema = z
     (data) => {
       if (!data.check_in) return true;
       const checkInDate = new Date(data.check_in);
-      const today = new Date();
+      const checkout = new Date(data.check_out);
 
       // Zerar as horas para comparar apenas as datas
       const checkInDay = new Date(
@@ -106,13 +106,13 @@ const schema = z
         checkInDate.getMonth(),
         checkInDate.getDate()
       );
-      const todayDay = new Date(
-        today.getFullYear(),
-        today.getMonth(),
-        today.getDate()
+      const checkoutDay = new Date(
+        checkout.getFullYear(),
+        checkout.getMonth(),
+        checkout.getDate()
       );
 
-      return checkInDay >= todayDay;
+      return checkInDay >= checkoutDay;
     },
     {
       path: ["check_in"],

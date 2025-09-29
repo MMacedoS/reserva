@@ -93,31 +93,6 @@ const schema = z
       return co > ci;
     },
     { path: ["check_out"], message: "Check-out deve ser após o check-in" }
-  )
-  .refine(
-    (data) => {
-      if (!data.check_in) return true;
-      const checkInDate = new Date(data.check_in);
-      const checkout = new Date(data.check_out);
-
-      // Zerar as horas para comparar apenas as datas
-      const checkInDay = new Date(
-        checkInDate.getFullYear(),
-        checkInDate.getMonth(),
-        checkInDate.getDate()
-      );
-      const checkoutDay = new Date(
-        checkout.getFullYear(),
-        checkout.getMonth(),
-        checkout.getDate()
-      );
-
-      return checkInDay >= checkoutDay;
-    },
-    {
-      path: ["check_in"],
-      message: "A data de check-in não pode ser anterior a hoje",
-    }
   );
 
 type FormData = z.infer<typeof schema>;

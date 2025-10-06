@@ -7,10 +7,11 @@ import type { Apartment } from "@/http/types/apartments/Apartment";
 import type { Reservation } from "@/http/types/reservations/Reservation";
 import { Calendar, momentLocalizer } from "react-big-calendar";
 import type { Event, View } from "react-big-calendar";
+import { ApartmentRow } from "@/components/ApartmentCard";
 import moment from "moment";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 import "@/styles/calendar-pt-br.css";
-import { Loader2 } from "lucide-react";
+import { Loader2, Grid, Calendar as CalendarIcon } from "lucide-react";
 
 // Configurar moment para português brasileiro
 moment.updateLocale("pt", {
@@ -68,6 +69,7 @@ const MapPage = () => {
   const [selectedReservation, setSelectedReservation] =
     useState<Reservation | null>(null);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
+  const [viewMode, setViewMode] = useState<"calendar" | "grid">("grid"); // Novo estado para modo de visualização
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
@@ -137,6 +139,11 @@ const MapPage = () => {
     }
   };
 
+  const handleReservationClick = (reservation: Reservation) => {
+    setSelectedReservation(reservation);
+    setShowDetailsModal(true);
+  };
+
   const handleSelectSlot = (slotInfo: { start: Date; end: Date }) => {
     if (slotInfo.start <= new Date()) {
       return; // Não permite criar reservas para datas passadas
@@ -172,9 +179,56 @@ const MapPage = () => {
     };
   };
 
-  const handleCreateReservation = (apartmentId: string) => {
-    navigate(`/reservations/create?apartment_id=${apartmentId}`);
+  const handleCreateReservation = (
+    apartmentId: string,
+    selectedDate?: string
+  ) => {
+    const checkinParam = selectedDate ? `checkin_date=${selectedDate}&` : "";
+    navigate(`/reservations/create?${checkinParam}apartment_id=${apartmentId}`);
   };
+
+  // Agrupar apartamentos por categoria/andar
+  const groupedApartments = useMemo(() => {
+    const groups: Record<string, Apartment[]> = {};
+
+    apartments.forEach((apartment) => {
+      const category = apartment.category || "Outros";
+      if (!groups[category]) {
+        groups[category] = [];
+      }
+      groups[category].push(apartment);
+    });
+
+    // Ordenar apartamentos dentro de cada grupo por nome
+    Object.keys(groups).forEach((category) => {
+      groups[category].sort((a, b) =>
+        (a.name || "").localeCompare(b.name || "")
+      );
+    });
+
+    return groups;
+  }, [apartments]);
+
+  const dateRange = useMemo(
+    () => ({
+      start: new Date(year, month, 1),
+      end: new Date(year, month + 1, 0),
+    }),
+    [year, month]
+  );
+
+  // Calcular dias do mês para o cabeçalho
+  const daysInMonth = useMemo(() => {
+    const days: Date[] = [];
+    const startDate = new Date(year, month, 1);
+    const endDate = new Date(year, month + 1, 0);
+
+    for (let day = startDate; day <= endDate; day.setDate(day.getDate() + 1)) {
+      days.push(new Date(day));
+    }
+
+    return days;
+  }, [year, month]);
 
   return (
     <Sidebar>
@@ -204,12 +258,40 @@ const MapPage = () => {
               </button>
             </div>
 
-            <button
-              onClick={handleToday}
-              className="text-sm text-blue-600 hover:text-blue-800 font-medium px-3 py-1 rounded border border-blue-300 hover:bg-blue-50"
-            >
-              Hoje
-            </button>
+            <div className="flex items-center gap-3">
+              {/* Botões de alternância de visualização */}
+              <div className="flex bg-gray-100 rounded-lg p-1">
+                <button
+                  onClick={() => setViewMode("grid")}
+                  className={`px-3 py-1 rounded text-sm font-medium transition-colors ${
+                    viewMode === "grid"
+                      ? "bg-white text-blue-600 shadow-sm"
+                      : "text-gray-600 hover:text-gray-800"
+                  }`}
+                >
+                  <Grid className="w-4 h-4 inline-block mr-1" />
+                  Mapa
+                </button>
+                <button
+                  onClick={() => setViewMode("calendar")}
+                  className={`px-3 py-1 rounded text-sm font-medium transition-colors ${
+                    viewMode === "calendar"
+                      ? "bg-white text-blue-600 shadow-sm"
+                      : "text-gray-600 hover:text-gray-800"
+                  }`}
+                >
+                  <CalendarIcon className="w-4 h-4 inline-block mr-1" />
+                  Calendário
+                </button>
+              </div>
+
+              <button
+                onClick={handleToday}
+                className="text-sm text-blue-600 hover:text-blue-800 font-medium px-3 py-1 rounded border border-blue-300 hover:bg-blue-50"
+              >
+                Hoje
+              </button>
+            </div>
           </div>
 
           <div style={{ height: "600px" }} className="p-4">
@@ -217,7 +299,7 @@ const MapPage = () => {
               <div className="flex items-center justify-center h-full">
                 <Loader2 className="animate-spin text-gray-500" size={48} />
               </div>
-            ) : (
+            ) : viewMode === "calendar" ? (
               <Calendar
                 localizer={localizer}
                 events={events}
@@ -253,6 +335,103 @@ const MapPage = () => {
                 views={["month", "week", "day"]}
                 culture="pt-BR"
               />
+            ) : (
+              /* Visualização em Mapa Horizontal - Similar à imagem */
+              <div className="h-full overflow-y-auto">
+                {/* Cabeçalho com as datas */}
+                <div className="sticky top-0 bg-white border-b-2 border-gray-300 z-20">
+                  <div className="flex">
+                    {/* Espaço para coluna dos apartamentos */}
+                    <div className="w-32 border-r border-gray-300 bg-gray-100 p-2">
+                      <div className="text-xs font-semibold text-gray-700 text-center">
+                        Uits / Mês
+                      </div>
+                    </div>
+
+                    {/* Cabeçalho das datas */}
+                    <div className="flex-1 flex">
+                      {daysInMonth.map((day, index) => {
+                        const isToday =
+                          day.toDateString() === new Date().toDateString();
+                        const dayOfWeek = day.getDay();
+                        const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+
+                        return (
+                          <div
+                            key={index}
+                            className={`
+                              flex-1 p-1 border-r border-gray-200 text-center min-w-[30px]
+                              ${
+                                isToday
+                                  ? "bg-blue-100 border-blue-300"
+                                  : "bg-gray-50"
+                              }
+                              ${isWeekend ? "bg-red-50" : ""}
+                            `}
+                          >
+                            <div className="text-xs font-medium text-gray-600">
+                              {day
+                                .toLocaleDateString("pt-BR", {
+                                  weekday: "short",
+                                })
+                                .toUpperCase()}
+                            </div>
+                            <div
+                              className={`text-sm font-bold ${
+                                isToday ? "text-blue-600" : "text-gray-800"
+                              }`}
+                            >
+                              {day.getDate()}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Lista de apartamentos */}
+                <div className="bg-white">
+                  {Object.entries(groupedApartments).map(
+                    ([category, categoryApartments]) => (
+                      <div key={category}>
+                        {/* Separador de categoria */}
+                        <div className="bg-gray-200 px-4 py-2 border-b border-gray-300">
+                          <h3 className="text-sm font-semibold text-gray-700 uppercase">
+                            {category}
+                          </h3>
+                        </div>
+
+                        {/* Apartamentos da categoria */}
+                        {categoryApartments.map((apartment) => (
+                          <ApartmentRow
+                            key={apartment.id}
+                            apartment={apartment}
+                            reservations={reservations}
+                            onCreateReservation={handleCreateReservation}
+                            onReservationClick={handleReservationClick}
+                            dateRange={dateRange}
+                            daysInMonth={daysInMonth}
+                          />
+                        ))}
+                      </div>
+                    )
+                  )}
+
+                  {Object.keys(groupedApartments).length === 0 && (
+                    <div className="flex items-center justify-center h-64 text-gray-500">
+                      <div className="text-center">
+                        <div className="text-lg font-medium mb-2">
+                          Nenhum apartamento encontrado
+                        </div>
+                        <div className="text-sm">
+                          Verifique se há apartamentos cadastrados no sistema
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
             )}
           </div>
 
@@ -293,61 +472,36 @@ const MapPage = () => {
                   </div>
                 </div>
               </div>
-            </div>
-          </div>
 
-          <div className="p-4 border-t border-gray-200">
-            <div className="flex justify-between items-center mb-4 gap-2">
-              <h3 className="text-lg font-semibold text-gray-800">
-                Apartamentos
-              </h3>
-              <div className="flex gap-6 text-sm">
-                <div className="flex items-center gap-2">
-                  <span className="w-3 h-3 rounded bg-green-500"></span>
-                  <span>Disponível</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-3 h-3 rounded bg-red-500"></span>
-                  <span>Ocupado</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3">
-              {apartments.map((apartment) => {
-                const isAvailable = apartment.situation === "Disponivel";
-                return (
-                  <div
-                    key={apartment.id}
-                    className={`p-3 rounded-lg border-2 cursor-pointer transition-all duration-200 ${
-                      isAvailable
-                        ? "border-green-300 bg-green-100 hover:bg-green-200"
-                        : "border-red-300 bg-red-100 hover:bg-red-200"
-                    }`}
-                    onClick={() =>
-                      isAvailable && handleCreateReservation(apartment.id || "")
-                    }
-                  >
-                    <div className="text-center">
-                      <div className="font-bold text-lg text-gray-800 mb-1">
-                        {apartment.name}
-                      </div>
-                      <div className="text-xs text-gray-600 mb-2">
-                        {apartment.category}
-                      </div>
-                      <div
-                        className={`text-xs font-medium px-2 py-1 rounded-full ${
-                          isAvailable
-                            ? "bg-green-200 text-green-800"
-                            : "bg-red-200 text-red-800"
-                        }`}
-                      >
-                        {apartment.situation}
-                      </div>
+              {viewMode === "grid" && (
+                <div>
+                  <h4 className="font-semibold text-gray-800 mb-2">
+                    Status das Reservas no Mapa
+                  </h4>
+                  <div className="flex gap-4 flex-wrap">
+                    <div className="flex items-center gap-2">
+                      <span className="w-3 h-3 rounded bg-orange-400"></span>
+                      <span>Reservada</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="w-3 h-3 rounded bg-green-500"></span>
+                      <span>Confirmada</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="w-3 h-3 rounded bg-blue-500"></span>
+                      <span>Hospedada</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="w-3 h-3 rounded bg-gray-400"></span>
+                      <span>Finalizada</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="w-3 h-3 rounded bg-white border border-gray-300"></span>
+                      <span>Disponível</span>
                     </div>
                   </div>
-                );
-              })}
+                </div>
+              )}
             </div>
           </div>
         </div>

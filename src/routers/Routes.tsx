@@ -18,6 +18,8 @@ import { ApartmentPage } from "@/pages/Apartments/ApartmentPage";
 import SalesPage from "@/pages/Sales/SalesPage";
 import AccommodationPage from "@/pages/Reservations/Accommodation/AccommodationPage";
 import ConfirmationPage from "@/pages/Reservations/Confirmation/ConfirmationPage";
+import MapPage from "@/pages/Reservations/Map/MapPage";
+import ReservationCreatePage from "@/pages/Reservations/ReservationCreatePage";
 
 export function AppRoutes() {
   return (
@@ -65,6 +67,15 @@ export function AppRoutes() {
       />
 
       <Route
+        path="/reservations/create"
+        element={
+          <RequireAuth>
+            <ReservationCreatePage />
+          </RequireAuth>
+        }
+      />
+
+      <Route
         path="/reservations/accommodation"
         element={
           <RequireAuth>
@@ -78,6 +89,15 @@ export function AppRoutes() {
         element={
           <RequireAuth>
             <ConfirmationPage />
+          </RequireAuth>
+        }
+      />
+
+      <Route
+        path="/reservations/map"
+        element={
+          <RequireAuth>
+            <MapPage />
           </RequireAuth>
         }
       />

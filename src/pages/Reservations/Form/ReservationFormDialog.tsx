@@ -101,9 +101,15 @@ type Props = {
   open: boolean;
   onClose: () => void;
   reservation?: Reservation | null;
+  apartmentId?: string | null;
 };
 
-export function ReservationFormDialog({ open, onClose, reservation }: Props) {
+export function ReservationFormDialog({
+  open,
+  onClose,
+  reservation,
+  apartmentId,
+}: Props) {
   const [availableApartments, setAvailableApartments] = useState<any[]>([]);
   const hoje = new Date();
 
@@ -157,6 +163,13 @@ export function ReservationFormDialog({ open, onClose, reservation }: Props) {
       form.setValue("apartment_ids", []);
     }
   }, [availableFromApi, isEdit]);
+
+  // Effect para pré-selecionar apartamento quando apartmentId for fornecido
+  useEffect(() => {
+    if (apartmentId && !isEdit && !reservation) {
+      form.setValue("apartment_ids", [apartmentId]);
+    }
+  }, [apartmentId, isEdit, reservation, form]);
 
   useEffect(() => {
     if (!checkIn) return;

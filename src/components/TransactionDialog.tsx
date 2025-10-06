@@ -138,7 +138,7 @@ export function TransactionDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="mt-4 flex-1 overflow-hidden relative scrollbar-hide">
+        <div className="mt-4 flex-1 scrollbar-hide relative">
           {isLoading ? (
             <div className="flex justify-center items-center h-64">
               <Spinner />

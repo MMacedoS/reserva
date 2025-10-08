@@ -15,6 +15,8 @@ import {
   AlertDialogCancel,
   AlertDialogAction,
 } from "@/components/ui/alert-dialog";
+import { environment } from "@/environments/environment";
+import { en } from "zod/v4/locales";
 
 interface ReservationReportProps {
   reservation: Reservation | null;
@@ -116,9 +118,11 @@ export function ReservationReport({
       parts.push(`Observações: ${observation}`);
     }
     try {
-      if (typeof window !== "undefined" && window.location?.href) {
+      if (typeof window !== "undefined" && environment.apiUrl) {
         parts.push("");
-        parts.push(`Link: ${window.location.href}`);
+        parts.push(
+          `Link: ${environment.apiUrl}/comprovante-reserva/${reservation.id}`
+        );
       }
     } catch {
       // ignore

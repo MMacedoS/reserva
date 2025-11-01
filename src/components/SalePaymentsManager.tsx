@@ -30,6 +30,7 @@ import { useSidebar } from "@/contexts/SidebarContext";
 
 interface SalePaymentsManagerProps {
   saleId: string;
+  reservationId?: string;
   saleAmount: number;
   readOnly?: boolean;
 }
@@ -38,6 +39,7 @@ export const SalePaymentsManager = ({
   saleId,
   saleAmount,
   readOnly = false,
+  reservationId,
 }: SalePaymentsManagerProps) => {
   const [newPayment, setNewPayment] = useState<{
     method: Payment["method"] | "";
@@ -87,6 +89,7 @@ export const SalePaymentsManager = ({
         amount: newPayment.amount,
         installments: newPayment.installments || 1,
         reference: newPayment.reference || undefined,
+        reservation_id: reservationId || undefined,
         notes: newPayment.notes || undefined,
         cashbox_id: cashbox?.id || undefined,
       });
@@ -101,9 +104,12 @@ export const SalePaymentsManager = ({
     } catch (error) {}
   };
 
-  const cancelPayment = async (paymentId: string) => {
+  const cancelPayment = async (payment: Payment) => {
     try {
-      await cancelPaymentMutation.mutateAsync({ id: paymentId });
+      await cancelPaymentMutation.mutateAsync({
+        id: payment.id,
+        sale_id: payment.sale_id,
+      });
     } catch (error) {}
   };
 
@@ -272,7 +278,9 @@ export const SalePaymentsManager = ({
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => cancelPayment(payment.id || "")}
+                        onClick={() =>
+                          cancelPayment(payment || ({} as Payment))
+                        }
                         disabled={cancelPaymentMutation.isPending}
                       >
                         <Trash2 className="h-4 w-4" />

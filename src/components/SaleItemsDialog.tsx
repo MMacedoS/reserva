@@ -7,7 +7,6 @@ import {
 } from "@/components/ui/dialog";
 import type { Sale } from "@/http/types/sales/Sale";
 import { SaleItemsManager } from "@/components/SaleItemsManager";
-import { SalePaymentsManager } from "@/components/SalePaymentsManager";
 import { useGetSaleItems } from "@/http/sales/getSaleItems";
 import { useGetSale } from "@/http/sales/getSale";
 import { formatValueToBRL } from "@/lib/utils";
@@ -51,15 +50,7 @@ export const SaleItemsDialog = ({
           <SaleItemsManager
             saleId={sale.id || ""}
             readOnly={
-              sale.status === "completed" || sale.status === "cancelled"
-            }
-          />
-
-          <SalePaymentsManager
-            saleId={sale.id || ""}
-            saleAmount={currentSale?.amount || totalAmount}
-            readOnly={
-              sale.status === "completed" || sale.status === "cancelled"
+              sale.status === "Finalizada" || sale.status === "Cancelada"
             }
           />
 

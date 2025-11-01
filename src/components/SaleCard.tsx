@@ -8,17 +8,17 @@ import { formatValueToBRL } from "@/lib/utils";
 interface SaleCardProps {
   sale: Sale;
   onEdit: (sale: Sale) => void;
-  onClose?: (saleId: Sale) => void;
   onCancel?: (saleId: string) => void;
   onManageItems?: (sale: Sale) => void;
+  onManagePayments?: (sale: Sale) => void;
 }
 
 export const SaleCard = ({
   sale,
   onEdit,
-  onClose,
   onCancel,
   onManageItems,
+  onManagePayments,
 }: SaleCardProps) => {
   const getStatusBadge = (status: string | number) => {
     let statusStr = String(status);
@@ -62,7 +62,9 @@ export const SaleCard = ({
           <div className="w-full grid grid-cols-2 items-end">
             <div>
               <p className="font-medium text-sm line-clamp-1">
-                {sale.sale_name || sale.name || `Venda ${sale.id}`}
+                {sale.reservation?.customer?.name ||
+                  sale.name ||
+                  `Venda ${sale.id}`}
               </p>
               <p className="text-xs text-gray-500">
                 {sale.created_at &&
@@ -115,29 +117,31 @@ export const SaleCard = ({
                 </Button>
                 <Button
                   size="sm"
-                  variant="outline"
-                  onClick={() => onManageItems?.(sale)}
-                  className="text-xs"
-                >
-                  Itens
-                </Button>
-                <Button
-                  size="sm"
-                  onClick={() => sale.id && onClose?.(sale)}
+                  onClick={() => sale.id && onManagePayments?.(sale)}
                   className="text-xs"
                 >
                   Finalizar
                 </Button>
                 <Button
                   size="sm"
-                  variant="destructive"
+                  variant="outline"
                   onClick={() => sale.id && onCancel?.(sale.id)}
-                  className="text-xs"
+                  className="text-xs text-red-500 border-red-500 hover:bg-red-500 hover:text-white"
                 >
                   Cancelar
                 </Button>
               </>
             )}
+            <>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => onManageItems?.(sale)}
+                className="text-xs"
+              >
+                Itens
+              </Button>
+            </>
           </div>
           {!canManipulate && (
             <div className="w-full text-end">

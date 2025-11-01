@@ -27,6 +27,7 @@ import { SaleCard } from "@/components/SaleCard";
 import { SaleItemsDialog } from "@/components/SaleItemsDialog";
 import { SaleFormDialog } from "./Form";
 import { useSaleForm } from "./hooks";
+import { SalePaymentsDialog } from "@/components/SalePaymentsDialog";
 
 const SalesPage = () => {
   const hoje = new Date();
@@ -39,6 +40,9 @@ const SalesPage = () => {
   const [endDate, setEndDate] = useState(dataFinalPadrao);
   const [status, setStatus] = useState("all");
   const [itemsDialogSale, setItemsDialogSale] = useState<Sale | null>(null);
+  const [paymentsDialogSale, setPaymentsDialogSale] = useState<Sale | null>(
+    null
+  );
 
   const {
     isFormOpen,
@@ -93,8 +97,16 @@ const SalesPage = () => {
     setItemsDialogSale(sale);
   };
 
+  const handleManagePayments = (sale: Sale) => {
+    setPaymentsDialogSale(sale);
+  };
+
   const handleCloseItemsDialog = () => {
     setItemsDialogSale(null);
+  };
+
+  const handleClosePaymentsDialog = () => {
+    setPaymentsDialogSale(null);
   };
 
   return (
@@ -102,10 +114,10 @@ const SalesPage = () => {
       <Card>
         <CardHeader>
           <div className="flex justify-between items-center">
-            <CardTitle className="mt-1">Vendas</CardTitle>
+            <CardTitle className="mt-1">Vendas/DayUse</CardTitle>
             <Button className="flex items-center gap-2" onClick={handleNewSale}>
               <Plus className="h-4 w-4" />
-              Nova Venda
+              Abrir Nova
             </Button>
           </div>
         </CardHeader>
@@ -148,7 +160,7 @@ const SalesPage = () => {
                     />
                   </div>
                   <div className="w-full">
-                    <Label className="text-sm">Status:</Label>
+                    <Label className="text-sm">Situação:</Label>
                     <Select
                       value={status}
                       onValueChange={(value) => setStatus(value)}
@@ -187,9 +199,9 @@ const SalesPage = () => {
                       key={sale.id}
                       sale={sale}
                       onEdit={handleEditSale}
-                      onClose={handleCloseSale}
                       onCancel={handleCancelSale}
                       onManageItems={handleManageItems}
+                      onManagePayments={handleManagePayments}
                     />
                   ))
                 ) : (
@@ -243,6 +255,13 @@ const SalesPage = () => {
         isOpen={!!itemsDialogSale}
         onClose={handleCloseItemsDialog}
         sale={itemsDialogSale}
+      />
+
+      <SalePaymentsDialog
+        isOpen={!!paymentsDialogSale}
+        onCloseSale={handleCloseSale}
+        onClose={handleClosePaymentsDialog}
+        sale={paymentsDialogSale}
       />
     </Sidebar>
   );

@@ -165,9 +165,12 @@ export function AccommodationCard({
                   <LucideEdit2 />
                 </Button>
 
-                <Button size="sm" variant="destructive" onClick={onCheckout}>
-                  <LucideLogOut />
-                </Button>
+                {reservation.estimated_value + reservation.consumption_value ===
+                  reservation.paid_amount && (
+                  <Button size="sm" variant="destructive" onClick={onCheckout}>
+                    <LucideLogOut />
+                  </Button>
+                )}
               </div>
             )}
           </>

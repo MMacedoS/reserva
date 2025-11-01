@@ -1,10 +1,12 @@
+import type { Reservation } from "../reservations/Reservation";
+
 export interface Sale {
   id?: string;
   name?: string;
   sale_name?: string;
   description?: string;
   sale_date?: string;
-  reservation_id?: string;
+  reservation?: Reservation;
   payment_type?: string;
   amount?: number;
   current_amount?: number;

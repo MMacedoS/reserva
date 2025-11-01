@@ -164,7 +164,7 @@ export function Header({ sidebarToggle, setSidebarToggle }: NavbarProps) {
                 className="px-3 py-2 text-white flex items-center"
               >
                 <LucideBadgeDollarSign className="inline-block w-6 h-6 mr-2 -mt-2" />
-                Vendas
+                Day Use
               </Link>
             </li>
           </CashboxGuard>

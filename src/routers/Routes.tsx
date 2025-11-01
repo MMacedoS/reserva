@@ -20,6 +20,7 @@ import AccommodationPage from "@/pages/Reservations/Accommodation/AccommodationP
 import ConfirmationPage from "@/pages/Reservations/Confirmation/ConfirmationPage";
 import MapPage from "@/pages/Reservations/Map/MapPage";
 import ReservationCreatePage from "@/pages/Reservations/ReservationCreatePage";
+import MapTest from "@/pages/maps/maptest";
 
 export function AppRoutes() {
   return (
@@ -92,6 +93,8 @@ export function AppRoutes() {
           </RequireAuth>
         }
       />
+
+      <Route path="/reserva/mapa" element={<MapTest />} />
 
       <Route
         path="/reservations/map"

@@ -234,7 +234,7 @@ const MapPage = () => {
     <Sidebar>
       <div className="container mx-auto max-w-full px-0 py-6">
         <div className="bg-white rounded-lg shadow-md">
-          <div className="flex items-center justify-between p-4 border-b border-gray-200">
+          <div className="grid sm:flex items-center justify-between p-4 border-b border-gray-200">
             <div className="flex items-center gap-3">
               <button
                 onClick={handlePrevMonth}
@@ -258,9 +258,9 @@ const MapPage = () => {
               </button>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="grid items-center gap-3">
               {/* Botões de alternância de visualização */}
-              <div className="flex bg-gray-100 rounded-lg p-1">
+              <div className="grid grid-cols-2 bg-gray-100 rounded-lg p-1">
                 <button
                   onClick={() => setViewMode("grid")}
                   className={`px-3 py-1 rounded text-sm font-medium transition-colors ${
@@ -336,20 +336,20 @@ const MapPage = () => {
                 culture="pt-BR"
               />
             ) : (
-              /* Visualização em Mapa Horizontal - Similar à imagem */
+              /* Visualização em Mapa Horizontal */
               <div className="h-full overflow-y-auto">
                 {/* Cabeçalho com as datas */}
                 <div className="sticky top-0 bg-white border-b-2 border-gray-300 z-20">
                   <div className="flex">
                     {/* Espaço para coluna dos apartamentos */}
-                    <div className="w-32 border-r border-gray-300 bg-gray-100 p-2">
+                    <div className="border-r border-gray-300 bg-gray-100 p-2 min-w-[125px]">
                       <div className="text-xs font-semibold text-gray-700 text-center">
-                        Uits / Mês
+                        Apt / Mês
                       </div>
                     </div>
 
                     {/* Cabeçalho das datas */}
-                    <div className="flex-1 flex">
+                    <div className="flex">
                       {daysInMonth.map((day, index) => {
                         const isToday =
                           day.toDateString() === new Date().toDateString();
@@ -472,36 +472,6 @@ const MapPage = () => {
                   </div>
                 </div>
               </div>
-
-              {viewMode === "grid" && (
-                <div>
-                  <h4 className="font-semibold text-gray-800 mb-2">
-                    Status das Reservas no Mapa
-                  </h4>
-                  <div className="flex gap-4 flex-wrap">
-                    <div className="flex items-center gap-2">
-                      <span className="w-3 h-3 rounded bg-orange-400"></span>
-                      <span>Reservada</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="w-3 h-3 rounded bg-green-500"></span>
-                      <span>Confirmada</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="w-3 h-3 rounded bg-blue-500"></span>
-                      <span>Hospedada</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="w-3 h-3 rounded bg-gray-400"></span>
-                      <span>Finalizada</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="w-3 h-3 rounded bg-white border border-gray-300"></span>
-                      <span>Disponível</span>
-                    </div>
-                  </div>
-                </div>
-              )}
             </div>
           </div>
         </div>

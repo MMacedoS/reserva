@@ -6,6 +6,7 @@ import { getCashboxByUserId } from "../cashbox/getCashboxByUserId";
 type cancelPaymentProps = {
   id?: string;
   reference?: string;
+  sale_id?: string;
 };
 
 export function useCancelPayment() {
@@ -34,6 +35,12 @@ export function useCancelPayment() {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["payments"] });
       queryClient.invalidateQueries({ queryKey: ["sales"] });
+
+      if (variables.sale_id) {
+        queryClient.invalidateQueries({
+          queryKey: ["payments-by-sale", variables.sale_id],
+        });
+      }
 
       queryClient.invalidateQueries({
         queryKey: ["reservations", variables.reference, "payments"],

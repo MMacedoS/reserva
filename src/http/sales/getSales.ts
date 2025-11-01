@@ -20,7 +20,7 @@ export function getSales({
   searchQuery = "",
   startDate = "",
   endDate = "",
-  status = "",
+  status = "all",
   customer = "",
   table_id = "",
   employee_id = "",

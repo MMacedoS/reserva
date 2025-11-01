@@ -9,6 +9,7 @@ export interface Sale {
   reservation?: Reservation;
   payment_type?: string;
   amount?: number;
+  amount_sale?: number;
   current_amount?: number;
   payment_details?: any;
   payment_status?: string;

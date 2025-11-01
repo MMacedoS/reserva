@@ -32,7 +32,10 @@ export const SalePaymentsDialog = ({
   const items = Array.isArray(saleItemsData?.data.itens)
     ? saleItemsData.data.itens
     : [];
-  const totalAmount = items.reduce((sum, item) => sum + (item.total || 0), 0);
+
+  const totalAmount =
+    items.reduce((sum, item) => sum + (item.total || 0), 0) +
+    parseFloat(sale?.amount_sale?.toString() || "0");
 
   if (!sale) return null;
 
@@ -52,7 +55,7 @@ export const SalePaymentsDialog = ({
         <div className="py-4 space-y-6">
           <SalePaymentsManager
             saleId={sale.id || ""}
-            saleAmount={currentSale?.amount || totalAmount}
+            saleAmount={currentSale?.current_amount || totalAmount}
             reservationId={sale.reservation?.id || ""}
             readOnly={
               sale.status === "Finalizada" || sale.status === "Cancelada"
@@ -71,7 +74,7 @@ export const SalePaymentsDialog = ({
                 <p className="text-sm text-orange-600 mt-1">
                   Diferença do valor original:{" "}
                   {formatValueToBRL(
-                    (totalAmount || 0) - (currentSale?.amount || 0)
+                    (totalAmount || 0) - (currentSale?.current_amount || 0)
                   )}
                 </p>
               )}

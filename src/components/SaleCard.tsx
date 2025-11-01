@@ -103,6 +103,9 @@ export const SaleCard = ({
                 {sale.payment_details.status || "Pendente"}
               </Badge>
             )}
+            <p className="text-xs text-gray-500 mt-1">
+              Valor Pago : {formatValueToBRL(sale.payment_details.payment)}
+            </p>
           </div>
           <div className="w-full gap-5 justify-end grid grid-cols-2 md:grid-cols-4">
             {canManipulate && (
@@ -118,9 +121,9 @@ export const SaleCard = ({
                 <Button
                   size="sm"
                   onClick={() => sale.id && onManagePayments?.(sale)}
-                  className="text-xs"
+                  className="text-xs bg-green-500 hover:bg-green-600 text-white border-green-500 hover:border-green-600"
                 >
-                  Finalizar
+                  Pagamento
                 </Button>
                 <Button
                   size="sm"

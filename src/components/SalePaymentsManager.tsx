@@ -27,19 +27,22 @@ import { formatValueToBRL } from "@/lib/utils";
 import { useCashbox } from "@/hooks/useCashbox";
 import { paymentMethods } from "@/constants/payments";
 import { useSidebar } from "@/contexts/SidebarContext";
+import type { Sale } from "@/http/types/sales/Sale";
 
 interface SalePaymentsManagerProps {
-  saleId: string;
   reservationId?: string;
   saleAmount: number;
   readOnly?: boolean;
+  onCloseSale: (saleId: Sale) => void;
+  sale: Sale;
 }
 
 export const SalePaymentsManager = ({
-  saleId,
+  sale,
   saleAmount,
   readOnly = false,
   reservationId,
+  onCloseSale,
 }: SalePaymentsManagerProps) => {
   const [newPayment, setNewPayment] = useState<{
     method: Payment["method"] | "";
@@ -59,7 +62,7 @@ export const SalePaymentsManager = ({
 
   const { cashbox } = useCashbox();
 
-  const { data: paymentsData, isLoading } = getPaymentsBySale(saleId);
+  const { data: paymentsData, isLoading } = getPaymentsBySale(sale.id || "");
   const processPaymentMutation = useProcessPayment();
   const cancelPaymentMutation = useCancelPayment();
 
@@ -84,7 +87,7 @@ export const SalePaymentsManager = ({
 
     try {
       await processPaymentMutation.mutateAsync({
-        sale_id: saleId,
+        sale_id: sale.id || "",
         method: newPayment.method as Payment["method"],
         amount: newPayment.amount,
         installments: newPayment.installments || 1,
@@ -324,6 +327,21 @@ export const SalePaymentsManager = ({
               {formatValueToBRL(remainingAmount)}
             </span>
           </div>
+          {remainingAmount === 0 && (
+            <div className="flex justify-between text-lg font-semibold">
+              <span>Finalizar Venda/DayUse:</span>
+              <span className="font-medium text-red-600">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => sale.id && onCloseSale?.(sale)}
+                  className="text-xs mt-2 font-bold text-red-600 border-red-600 hover:bg-red-600 hover:text-white"
+                >
+                  Fechar Venda
+                </Button>
+              </span>
+            </div>
+          )}
         </div>
       </CardContent>
     </Card>

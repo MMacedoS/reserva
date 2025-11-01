@@ -10,7 +10,6 @@ import { SalePaymentsManager } from "@/components/SalePaymentsManager";
 import { useGetSaleItems } from "@/http/sales/getSaleItems";
 import { useGetSale } from "@/http/sales/getSale";
 import { formatValueToBRL } from "@/lib/utils";
-import { Button } from "./ui/button";
 
 interface SalePaymentsDialogProps {
   isOpen: boolean;
@@ -54,12 +53,13 @@ export const SalePaymentsDialog = ({
 
         <div className="py-4 space-y-6">
           <SalePaymentsManager
-            saleId={sale.id || ""}
+            sale={sale}
             saleAmount={currentSale?.current_amount || totalAmount}
             reservationId={sale.reservation?.id || ""}
             readOnly={
               sale.status === "Finalizada" || sale.status === "Cancelada"
             }
+            onCloseSale={onCloseSale}
           />
 
           <div className="mt-4 p-4 bg-gray-50 rounded-lg">
@@ -78,14 +78,6 @@ export const SalePaymentsDialog = ({
                   )}
                 </p>
               )}
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => sale.id && onCloseSale?.(sale)}
-                className="text-xs mt-2 font-bold text-red-600 border-red-600 hover:bg-red-600 hover:text-white"
-              >
-                Fechar Venda
-              </Button>
             </div>
           </div>
         </div>

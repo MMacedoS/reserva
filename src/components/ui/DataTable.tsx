@@ -59,6 +59,7 @@ interface DataTableProps<TData, TValue> {
     onPageChange: (page: number) => void;
   };
   height?: string | number;
+  pageSize?: number;
 }
 
 export function DataTable<TData, TValue>({
@@ -70,6 +71,7 @@ export function DataTable<TData, TValue>({
   actionsRender,
   pagination,
   height,
+  pageSize = 100,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnVisibility, setColumnVisibility] =
@@ -88,6 +90,11 @@ export function DataTable<TData, TValue>({
     state: {
       sorting,
       columnVisibility,
+    },
+    initialState: {
+      pagination: {
+        pageSize: pageSize,
+      },
     },
   });
 

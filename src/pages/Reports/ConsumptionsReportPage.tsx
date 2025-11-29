@@ -11,60 +11,39 @@ import {
 } from "@/components/ui/select";
 import { PermissionGuard } from "@/components/PermissionGuard";
 import { addDays } from "date-fns";
-import { formatDateWithTime, formatValueToBRL } from "@/lib/utils";
+import { formatValueToBRL } from "@/lib/utils";
 import { Sidebar } from "@/components/layout/Sidebar";
 import type { ColumnDef } from "@tanstack/react-table";
-import type { Transaction } from "@/http/types/finance/transaction/Transaction";
 import { DataTable } from "@/components/ui/DataTable";
 import { getProducts } from "@/http/products/getProducts";
 import type { Product } from "@/http/types/products/Product";
+import { useConsumptionsReport } from "@/http/reports/getConsumptionsReport";
+import type { Consumption } from "@/http/types/reports/Consumption";
 
-const columns: ColumnDef<Transaction>[] = [
+const columns: ColumnDef<Consumption>[] = [
   {
-    accessorKey: "product_name",
-    header: "Descrição",
+    accessorKey: "name",
+    header: "Produto",
     cell: ({ row }) => (
-      <div className="font-medium">{row.getValue("product_name")}</div>
+      <div className="font-medium">{row.getValue("name")}</div>
     ),
   },
   {
-    accessorKey: "amount",
-    header: "Valor",
+    accessorKey: "total_quantity",
+    header: "Quantidade Total",
     cell: ({ row }) => {
-      const amount = row.getValue("amount") as number;
-      return (
-        <div className="text-sm text-gray-600">{formatValueToBRL(amount)}</div>
-      );
-    },
-  },
-  {
-    accessorKey: "quantity",
-    header: "Quantidade",
-    cell: ({ row }) => {
-      const quantity = row.getValue("quantity") as number;
+      const quantity = row.getValue("total_quantity") as string;
       return <div className="text-sm text-gray-600">{quantity}</div>;
     },
   },
   {
-    accessorKey: "date_consumed",
-    header: "Data Consumo",
-    cell: ({ row }) => {
-      const date = row.getValue("date_consumed") as string;
-      return (
-        <div className="text-sm text-gray-600">
-          {date ? formatDateWithTime(date) : "N/A"}
-        </div>
-      );
-    },
-  },
-  {
-    accessorKey: "total_value",
+    accessorKey: "total_amount",
     header: "Valor Total",
     cell: ({ row }) => {
-      const totalValue = row.getValue("total_value") as number;
+      const amount = row.getValue("total_amount") as string;
       return (
         <div className="text-sm text-gray-600">
-          {formatValueToBRL(totalValue)}
+          {formatValueToBRL(Number(amount))}
         </div>
       );
     },
@@ -82,6 +61,8 @@ export function ConsumptionsReportPage() {
 
   const [endDate, setEndDate] = useState(dataFinalPadrao);
 
+  const [selectedProductName, setSelectedProductName] = useState<string>("");
+
   const { data: productsData } = getProducts({
     page: 1,
     limit: 1000,
@@ -90,9 +71,24 @@ export function ConsumptionsReportPage() {
 
   const products = productsData?.data.products || [];
 
+  const { data: consumptionsData } = useConsumptionsReport({
+    startDate,
+    endDate,
+    name: selectedProductName,
+    enabled: true,
+  });
+
+  const consumptions = consumptionsData?.consumptions || [];
+
   const handleProductSelect = (productId: string) => {
+    if (productId === "all") {
+      setSelectedProductName("");
+      return;
+    }
     const product = products.find((p: Product) => p.id === productId);
-    return product;
+    if (product?.name) {
+      setSelectedProductName(product.name);
+    }
   };
 
   return (
@@ -163,14 +159,9 @@ export function ConsumptionsReportPage() {
               <div className="w-full">
                 <DataTable
                   columns={columns}
-                  data={[]}
-                  filterPlaceholder="Filtrar por nome..."
-                  pagination={{
-                    current_page: 1,
-                    last_page: 1,
-                    total: 0,
-                    onPageChange: () => {},
-                  }}
+                  data={consumptions}
+                  filterPlaceholder="Filtrar por produto..."
+                  filterColumn="name"
                 />
               </div>
             </CardContent>

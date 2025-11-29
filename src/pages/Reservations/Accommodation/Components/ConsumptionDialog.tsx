@@ -233,7 +233,7 @@ export function ConsumptionDialog({ open, onClose, reservation }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="!max-w-5xl">
+      <DialogContent className="!max-w-5xl overflow-y-auto scrollbar-hide">
         <DialogHeader>
           <DialogTitle>Consumos</DialogTitle>
           <DialogDescription>
@@ -244,7 +244,7 @@ export function ConsumptionDialog({ open, onClose, reservation }: Props) {
           <Loader2 className="h-4 w-4 animate-spin" />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="col-span-1">
+            <div className="col-span-1 overflow-y-auto scrollbar-hide">
               <Card>
                 <CardHeader>
                   <CardTitle>Novo consumo</CardTitle>

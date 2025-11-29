@@ -221,6 +221,15 @@ export function Header({ sidebarToggle, setSidebarToggle }: NavbarProps) {
                     </Link>
                   </li>
                 </PermissionGuard>
+                <li className="mb-2 rounded hover:shadow hover:bg-gray-700 py-2">
+                  <Link
+                    to="/reservations/consumptions-report"
+                    className="px-3 py-2 text-white flex items-center"
+                  >
+                    <LucideBanknote className="inline-block w-6 h-6 mr-2 -mt-2" />
+                    Consumos Por item
+                  </Link>
+                </li>
               </ul>
             </li>
             <PermissionGuard

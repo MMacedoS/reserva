@@ -21,6 +21,7 @@ import ConfirmationPage from "@/pages/Reservations/Confirmation/ConfirmationPage
 import MapPage from "@/pages/Reservations/Map/MapPage";
 import ReservationCreatePage from "@/pages/Reservations/ReservationCreatePage";
 import MapTest from "@/pages/maps/maptest";
+import { ConsumptionsReportPage } from "@/pages/Reports/ConsumptionsReportPage";
 
 export function AppRoutes() {
   return (
@@ -101,6 +102,15 @@ export function AppRoutes() {
         element={
           <RequireAuth>
             <MapPage />
+          </RequireAuth>
+        }
+      />
+
+      <Route
+        path="/reservations/consumptions-report"
+        element={
+          <RequireAuth>
+            <ConsumptionsReportPage />
           </RequireAuth>
         }
       />

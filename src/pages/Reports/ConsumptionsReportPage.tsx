@@ -92,6 +92,7 @@ export function ConsumptionsReportPage() {
 
   const handleProductSelect = (productId: string) => {
     const product = products.find((p: Product) => p.id === productId);
+    return product;
   };
 
   return (

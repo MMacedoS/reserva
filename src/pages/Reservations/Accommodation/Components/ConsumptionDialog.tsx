@@ -233,8 +233,8 @@ export function ConsumptionDialog({ open, onClose, reservation }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="!max-w-5xl max-h-[90vh] overflow-y-auto scrollbar-hide">
-        <DialogHeader>
+      <DialogContent className="!max-w-5xl max-h-[85vh] md:max-h-[90vh] flex flex-col p-4 md:p-6">
+        <DialogHeader className="flex-shrink-0">
           <DialogTitle>Consumos</DialogTitle>
           <DialogDescription>
             Gerencie os consumos desta hospedagem.
@@ -243,8 +243,8 @@ export function ConsumptionDialog({ open, onClose, reservation }: Props) {
         {isLoadingProducts && isPendingConsumptions ? (
           <Loader2 className="h-4 w-4 animate-spin" />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="col-span-1 overflow-y-auto">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 overflow-y-auto flex-1 pr-2">
+            <div className="col-span-1">
               <Card>
                 <CardHeader>
                   <CardTitle>Novo consumo</CardTitle>

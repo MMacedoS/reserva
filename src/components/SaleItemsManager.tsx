@@ -100,8 +100,6 @@ export const SaleItemsManager = ({
     } catch (error) {}
   };
 
-  const [quantity, setQuantity] = useState(1);
-
   const updateItemQuantity = async (itemId: string, quantity: number) => {
     try {
       await updateItemMutation.mutateAsync({
@@ -143,20 +141,17 @@ export const SaleItemsManager = ({
     );
   }
 
-  const handleDecrement = (itemIndicator: string) => {
-    setQuantity((prev) => {
-      const newValue = prev > 1 ? prev - 1 : prev;
-      updateItemQuantity(itemIndicator, newValue);
-      return newValue === 1 ? 1 : newValue;
-    });
+  const handleDecrement = (itemId: string, currentQuantity: number) => {
+    const newValue =
+      currentQuantity > 1 ? currentQuantity - 1 : currentQuantity;
+    if (newValue !== currentQuantity) {
+      updateItemQuantity(itemId, newValue);
+    }
   };
 
-  const handleIncrement = (itemIndicator: string) => {
-    setQuantity((prev) => {
-      const newValue = prev + 1;
-      updateItemQuantity(itemIndicator, newValue);
-      return newValue === 1 ? 1 : newValue;
-    });
+  const handleIncrement = (itemId: string, currentQuantity: number) => {
+    const newValue = currentQuantity + 1;
+    updateItemQuantity(itemId, newValue);
   };
 
   return (
@@ -248,17 +243,23 @@ export const SaleItemsManager = ({
                   ) : (
                     <div className="flex w-[100px] items-center justify-between rounded-3xl border">
                       <Button
+                        key={"minus_" + item.id}
                         size="icon"
                         variant="ghost"
-                        onClick={() => handleDecrement(item.id || "")}
+                        onClick={() =>
+                          handleDecrement(item.id || "", item.quantity || 1)
+                        }
                       >
                         <MinusIcon />
                       </Button>
-                      <p>{quantity}</p>
+                      <p>{item.quantity}</p>
                       <Button
+                        key={"plus_" + item.id}
                         size="icon"
                         variant="ghost"
-                        onClick={() => handleIncrement(item.id || "")}
+                        onClick={() =>
+                          handleIncrement(item.id || "", item.quantity || 1)
+                        }
                       >
                         <PlusIcon />
                       </Button>

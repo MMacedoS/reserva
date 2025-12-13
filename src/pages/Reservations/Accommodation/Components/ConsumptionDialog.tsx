@@ -233,7 +233,7 @@ export function ConsumptionDialog({ open, onClose, reservation }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="!max-w-5xl overflow-y-auto">
+      <DialogContent className="!max-w-5xl max-h-[90vh] overflow-y-auto scrollbar-hide">
         <DialogHeader>
           <DialogTitle>Consumos</DialogTitle>
           <DialogDescription>

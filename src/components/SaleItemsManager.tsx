@@ -236,7 +236,9 @@ export const SaleItemsManager = ({
           <TableBody>
             {items.map((item: SaleItem) => (
               <TableRow key={item.id}>
-                <TableCell>{item.product_name}</TableCell>
+                <TableCell>
+                  <span className="!break-all">{item.product_name}</span>
+                </TableCell>
                 <TableCell>
                   {readOnly ? (
                     item.quantity

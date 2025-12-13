@@ -35,8 +35,8 @@ export const SaleItemsDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[900px] max-h-[90vh] overflow-y-auto scrollbar-hide">
-        <DialogHeader className="mb-4 text-sm">
+      <DialogContent className="sm:max-w-[900px] max-h-[85vh] md:max-h-[90vh] flex flex-col p-4 md:p-6">
+        <DialogHeader className="flex-shrink-0">
           <DialogTitle className="text-lg font-semibold text-start ps-2">
             Gerenciar Venda - {sale.sale_name || `Venda ${sale.name}`}
           </DialogTitle>

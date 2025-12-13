@@ -176,7 +176,7 @@ export function ReservationFormDialog({
     const ci = new Date(checkIn);
     const co = checkOut ? new Date(checkOut) : null;
     if (!co || co <= ci) {
-      const novoCheckout = formatLocalDateTimeAt(addDays(ci, 1), 14, 0);
+      const novoCheckout = formatLocalDateTimeAt(addDays(ci, 1), 12, 0);
       form.setValue("check_out", novoCheckout, { shouldValidate: true });
     }
   }, [checkIn]);

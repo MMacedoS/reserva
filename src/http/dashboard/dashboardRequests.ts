@@ -18,7 +18,7 @@ export function useDashboardCheckinToday(enabled = true) {
       return (result.data as Reservation) || [];
     },
     enabled,
-    staleTime: 1000 * 60 * 5,
+    staleTime: 1000 * 60,
     refetchOnWindowFocus: false,
   });
   return query;
@@ -38,7 +38,7 @@ export function useDashboardApartments(enabled = true) {
       return response.json();
     },
     enabled,
-    staleTime: 1000 * 60 * 5,
+    staleTime: 1000 * 60 * 1,
     refetchOnWindowFocus: false,
   });
   return query;
@@ -60,7 +60,7 @@ export function useDashboardCheckoutToday(enabled = true) {
       return (result.data as Reservation) || [];
     },
     enabled,
-    staleTime: 1000 * 60 * 5,
+    staleTime: 1000 * 60 * 1,
     refetchOnWindowFocus: false,
   });
   return query;
@@ -80,7 +80,7 @@ export function useDashboardGuests(enabled = true) {
       return response.json();
     },
     enabled,
-    staleTime: 1000 * 60 * 5,
+    staleTime: 1000 * 60,
     refetchOnWindowFocus: false,
   });
   return query;
@@ -108,7 +108,7 @@ export function useDashboardDailyRevenue({
       return result.data ?? { revenue: null };
     },
     enabled: enabled && !!start && !!end,
-    staleTime: 1000 * 60 * 5,
+    staleTime: 1000 * 60,
     refetchOnWindowFocus: false,
   });
   return query;

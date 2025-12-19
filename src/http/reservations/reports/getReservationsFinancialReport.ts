@@ -43,7 +43,7 @@ export function useReservationsFinancialReport({
       return json.data as ReservationsFinancialReport;
     },
     enabled: enabled && !!startDate && !!endDate,
-    staleTime: 1000 * 60 * 5,
+    staleTime: 1000 * 60,
     refetchOnWindowFocus: false,
   });
 }

@@ -39,7 +39,7 @@ export function useReservationsStatusReport({
       return json.data as ReservationsStatusReport;
     },
     enabled: enabled && !!startDate && !!endDate,
-    staleTime: 1000 * 60 * 5,
+    staleTime: 1000 * 60,
     refetchOnWindowFocus: false,
   });
 }

@@ -48,7 +48,7 @@ export function useTransactionsByCashboxId({
       };
     },
     enabled: enabled && !!cashBoxId,
-    staleTime: 1000 * 60 * 5,
+    staleTime: 1000 * 60,
     refetchOnWindowFocus: false,
   });
 }
@@ -94,7 +94,7 @@ export function useTransactionsByUserId({
       };
     },
     enabled: enabled && !!userId,
-    staleTime: 1000 * 60 * 5,
+    staleTime: 1000 * 60,
     refetchOnWindowFocus: false,
   });
 }

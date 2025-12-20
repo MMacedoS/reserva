@@ -163,22 +163,68 @@ const ListReservations = ({
                             ? "Atrasado"
                             : "No prazo"}
                         </div>
-                        {reservation.estimated_value ===
-                          reservation.paid_amount && (
-                          <Button
-                            variant="outline"
-                            className="mt-4 w-full bg-slate-800 text-white hover:bg-slate-400"
-                            onClick={() => {
-                              setSelectedCheckout({
-                                id: reservation.id,
-                                aptName: reservation.apartment?.name,
-                              });
-                              setConfirmCheckoutOpen(true);
-                            }}
-                          >
-                            Realizar Check-out
-                          </Button>
-                        )}
+                        {(() => {
+                          const totalValue =
+                            (reservation.total_reservation_value || 0) +
+                            (reservation.consumption_value || 0);
+                          const paidValue = reservation.paid_amount || 0;
+                          const balance = totalValue - paidValue;
+                          const canCheckout = balance <= 0;
+
+                          return (
+                            <>
+                              <div className="flex flex-col gap-1 mt-2 text-sm">
+                                <span>
+                                  <b>Hospedagem:</b> R${" "}
+                                  {(
+                                    reservation.total_reservation_value || 0
+                                  ).toFixed(2)}
+                                </span>
+                                {(reservation.consumption_value || 0) > 0 && (
+                                  <span>
+                                    <b>Consumo:</b> R${" "}
+                                    {(
+                                      reservation.consumption_value || 0
+                                    ).toFixed(2)}
+                                  </span>
+                                )}
+                                <span className="font-semibold">
+                                  <b>Total:</b> R$ {totalValue.toFixed(2)}
+                                </span>
+                                <span className="text-green-600">
+                                  <b>Pago:</b> R$ {paidValue.toFixed(2)}
+                                </span>
+                                {balance > 0 && (
+                                  <span className="text-red-600 font-semibold">
+                                    <b>Saldo:</b> R$ {balance.toFixed(2)}
+                                  </span>
+                                )}
+                                {balance < 0 && (
+                                  <span className="text-blue-600 font-semibold">
+                                    <b>Troco:</b> R${" "}
+                                    {Math.abs(balance).toFixed(2)}
+                                  </span>
+                                )}
+                              </div>
+                              <Button
+                                variant="outline"
+                                className="mt-4 w-full bg-slate-800 text-white hover:bg-slate-400 disabled:opacity-50 disabled:cursor-not-allowed"
+                                disabled={!canCheckout}
+                                onClick={() => {
+                                  setSelectedCheckout({
+                                    id: reservation.id,
+                                    aptName: reservation.apartment?.name,
+                                  });
+                                  setConfirmCheckoutOpen(true);
+                                }}
+                              >
+                                {canCheckout
+                                  ? "Realizar Check-out"
+                                  : "Pendente de Pagamento"}
+                              </Button>
+                            </>
+                          );
+                        })()}
                         <div className="pt-3 mt-3 border-t flex flex-wrap gap-2 justify-center">
                           <Button
                             size="sm"

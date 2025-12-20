@@ -30,6 +30,13 @@ import { onlyDigits } from "@/lib/utils";
 const schema = z.object({
   id: z.string().optional(),
   name: z.string().min(1, "Nome obrigatório"),
+  cpf: z.string().refine(
+    (v) => {
+      const digits = onlyDigits(v);
+      return digits.length === 11;
+    },
+    { message: "CPF inválido" }
+  ),
   birthday: z.string().optional(),
   phone: z.string().refine(
     (v) => {
@@ -38,6 +45,12 @@ const schema = z.object({
     },
     { message: "Telefone inválido" }
   ),
+  street: z.string().optional(),
+  number: z.string().optional(),
+  neighborhood: z.string().optional(),
+  city: z.string().optional(),
+  state: z.string().optional(),
+  zipCode: z.string().optional(),
 });
 
 type FormData = z.infer<typeof schema>;
@@ -55,8 +68,15 @@ export function FormData({ open, onClose, customer }: FormDataProps) {
     reValidateMode: "onChange",
     defaultValues: {
       name: "",
+      cpf: "",
       birthday: "",
       phone: "",
+      street: "",
+      number: "",
+      neighborhood: "",
+      city: "",
+      state: "",
+      zipCode: "",
     },
   });
 
@@ -65,15 +85,29 @@ export function FormData({ open, onClose, customer }: FormDataProps) {
       form.reset({
         id: customer.id || undefined,
         name: customer.name || "",
+        cpf: customer.cpf ? onlyDigits(customer.cpf) : "",
         birthday: customer.birthday || "",
         phone: customer.phone ? onlyDigits(customer.phone) : "",
+        street: customer.street || "",
+        number: customer.number || "",
+        neighborhood: customer.neighborhood || "",
+        city: customer.city || "",
+        state: customer.state || "",
+        zipCode: customer.zipCode ? onlyDigits(customer.zipCode) : "",
       });
       return;
     }
     form.reset({
       name: "",
+      cpf: "",
       birthday: "",
       phone: "",
+      street: "",
+      number: "",
+      neighborhood: "",
+      city: "",
+      state: "",
+      zipCode: "",
     });
     return;
   }, [customer]);
@@ -83,7 +117,9 @@ export function FormData({ open, onClose, customer }: FormDataProps) {
   async function handleSubmit(data: FormData) {
     const payload = {
       ...data,
+      cpf: onlyDigits(data.cpf),
       phone: onlyDigits(data.phone),
+      zipCode: data.zipCode ? onlyDigits(data.zipCode) : undefined,
     };
     await save(payload);
     onClose();
@@ -103,7 +139,7 @@ export function FormData({ open, onClose, customer }: FormDataProps) {
               </AlertDialogDescription>
             </AlertDialogHeader>
             <div className="grid grid-cols-2 gap-4">
-              <div className="col-span-2 gap-4">
+              <div className="col-span-2">
                 <FormField
                   control={form.control}
                   name="name"
@@ -118,6 +154,41 @@ export function FormData({ open, onClose, customer }: FormDataProps) {
                   )}
                 />
               </div>
+              <FormField
+                control={form.control}
+                name="cpf"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>CPF</FormLabel>
+                    <FormControl>
+                      <PatternFormat
+                        format="###.###.###-##"
+                        mask="_"
+                        placeholder="000.000.000-00"
+                        customInput={Input}
+                        value={field.value || ""}
+                        onValueChange={(values: NumberFormatValues) =>
+                          field.onChange(values.value)
+                        }
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="birthday"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Data nascimento</FormLabel>
+                    <FormControl>
+                      <Input type="date" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               <FormField
                 control={form.control}
                 name="phone"
@@ -154,12 +225,88 @@ export function FormData({ open, onClose, customer }: FormDataProps) {
               />
               <FormField
                 control={form.control}
-                name="birthday"
+                name="zipCode"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Data nascimento</FormLabel>
+                    <FormLabel>CEP</FormLabel>
                     <FormControl>
-                      <Input type="date" {...field} />
+                      <PatternFormat
+                        format="#####-###"
+                        mask="_"
+                        placeholder="00000-000"
+                        customInput={Input}
+                        value={field.value || ""}
+                        onValueChange={(values: NumberFormatValues) =>
+                          field.onChange(values.value)
+                        }
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className="col-span-2">
+                <FormField
+                  control={form.control}
+                  name="street"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Rua</FormLabel>
+                      <FormControl>
+                        <Input type="text" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <FormField
+                control={form.control}
+                name="number"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Número</FormLabel>
+                    <FormControl>
+                      <Input type="text" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="neighborhood"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Bairro</FormLabel>
+                    <FormControl>
+                      <Input type="text" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="city"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Cidade</FormLabel>
+                    <FormControl>
+                      <Input type="text" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="state"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Estado</FormLabel>
+                    <FormControl>
+                      <Input type="text" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

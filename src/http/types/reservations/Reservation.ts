@@ -23,6 +23,7 @@ export interface Reservation {
   user?: string;
   estimated_value: number;
   consumption_value: number;
+  consumption_sale_value?: number;
   paid_value: number;
   paid_amount?: number;
   total_reservation_value?: number;

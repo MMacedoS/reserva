@@ -165,12 +165,30 @@ export function AccommodationCard({
                   <LucideEdit2 />
                 </Button>
 
-                {reservation.estimated_value + reservation.consumption_value ===
-                  reservation.paid_amount && (
-                  <Button size="sm" variant="destructive" onClick={onCheckout}>
-                    <LucideLogOut />
-                  </Button>
-                )}
+                {(() => {
+                  const totalValue =
+                    (reservation.total_reservation_value || 0) +
+                    (reservation.consumption_value || 0);
+                  const paidValue = reservation.paid_amount || 0;
+                  const balance = totalValue - paidValue;
+                  const canCheckout = balance <= 0;
+
+                  return (
+                    <Button
+                      size="sm"
+                      variant={canCheckout ? "destructive" : "outline"}
+                      onClick={onCheckout}
+                      disabled={!canCheckout}
+                      title={
+                        canCheckout
+                          ? "Realizar checkout"
+                          : `Saldo pendente: ${formatValueToBRL(balance)}`
+                      }
+                    >
+                      <LucideLogOut />
+                    </Button>
+                  );
+                })()}
               </div>
             )}
           </>

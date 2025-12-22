@@ -18,11 +18,10 @@ import { ApartmentPage } from "@/pages/Apartments/ApartmentPage";
 import SalesPage from "@/pages/Sales/SalesPage";
 import AccommodationPage from "@/pages/Reservations/Accommodation/AccommodationPage";
 import ConfirmationPage from "@/pages/Reservations/Confirmation/ConfirmationPage";
-import MapPage from "@/pages/Reservations/Map/MapPage";
 import ReservationCreatePage from "@/pages/Reservations/ReservationCreatePage";
-import MapTest from "@/pages/maps/maptest";
 import { ConsumptionsReportPage } from "@/pages/Reports/ConsumptionsReportPage";
 import FinancialReportsPage from "@/pages/Finance/Reports/FinancialReportsPage";
+import Map from "@/pages/maps/map";
 
 export function AppRoutes() {
   return (
@@ -96,13 +95,11 @@ export function AppRoutes() {
         }
       />
 
-      <Route path="/reserva/mapa" element={<MapTest />} />
-
       <Route
         path="/reservations/map"
         element={
           <RequireAuth>
-            <MapPage />
+            <Map />
           </RequireAuth>
         }
       />

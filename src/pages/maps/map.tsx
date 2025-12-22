@@ -43,7 +43,7 @@ const formatMonthYear = (date: Date): string => {
     .replace(/^\w/, (c) => c.toUpperCase());
 };
 
-const MapTest = () => {
+const Map = () => {
   const [currentDate, setCurrentDate] = useState(new Date());
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const todayRef = useRef<HTMLDivElement>(null);
@@ -73,17 +73,6 @@ const MapTest = () => {
   const reservations: Reservation[] = useMemo(
     () => reservationsData?.data || [],
     [reservationsData]
-  );
-
-  console.log(
-    "Detailed Reservations:",
-    reservations.map((r) => ({
-      id: r.id,
-      apartment_id: r.apartment?.id,
-      customer: r.customer?.name,
-      checkin: r.checkin,
-      checkout: r.checkout,
-    }))
   );
 
   const isLoading = isLoadingApartments || isLoadingReservations;
@@ -166,7 +155,7 @@ const MapTest = () => {
                 <div className="min-w-max">
                   {/* Cabeçalho dos dias */}
                   <div className="flex sticky top-0 bg-white border-b-2 border-green-300 z-20">
-                    <div className="min-w-[125px] border-r border-gray-300 bg-gray-100 p-2">
+                    <div className="sticky left-0 min-w-[125px] border-r border-gray-300 bg-gray-100 p-2 z-30">
                       <div className="text-xs font-semibold text-gray-700 text-center">
                         Apt / Mês
                       </div>
@@ -207,23 +196,12 @@ const MapTest = () => {
                         (res) => res.apartment?.id === apartment.id
                       );
 
-                      console.log(
-                        `Apartamento ${apartment.name} (ID: ${apartment.id}):`,
-                        {
-                          totalReservations: apartmentReservations.length,
-                          reservations: apartmentReservations,
-                          allReservationApartmentIds: reservations.map(
-                            (r) => r.apartment?.id
-                          ),
-                        }
-                      );
-
                       return (
                         <div
                           className="flex border-b border-gray-200 hover:bg-gray-50 transition-colors"
                           key={apartment.id}
                         >
-                          <div className="min-w-[125px] p-3 border-r border-gray-200 bg-gray-50 flex flex-col justify-center">
+                          <div className="sticky left-0 min-w-[125px] p-3 border-r border-gray-200 bg-gray-50 flex flex-col justify-center z-10">
                             <div className="text-center">
                               <div className="font-bold text-sm text-gray-800">
                                 {apartment.name}
@@ -254,4 +232,4 @@ const MapTest = () => {
   );
 };
 
-export default MapTest;
+export default Map;

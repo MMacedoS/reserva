@@ -109,8 +109,7 @@ export default function CalendarReservation({
         const width = (endIndex - startIndex + 1) * DAY_WIDTH;
         const top = 8 + stackIndex * (BADGE_HEIGHT + BADGE_SPACING);
 
-        const customerName =
-          reservation.customer?.name || reservation.customer_name || "Sem nome";
+        const customerName = reservation.customer?.name || "Sem nome";
         const colorClass = getSituationColor(reservation.situation);
 
         return (

@@ -30,21 +30,28 @@ import { onlyDigits } from "@/lib/utils";
 const schema = z.object({
   id: z.string().optional(),
   name: z.string().min(1, "Nome obrigatório"),
-  cpf: z.string().refine(
-    (v) => {
-      const digits = onlyDigits(v);
-      return digits.length === 11;
-    },
-    { message: "CPF inválido" }
-  ),
+  cpf: z
+    .string()
+    .optional()
+    .refine(
+      (v) => {
+        if (!v || v === "") return true;
+        const digits = onlyDigits(v);
+        return digits.length === 11;
+      },
+      { message: "CPF inválido" }
+    ),
   birthday: z.string().optional(),
-  phone: z.string().refine(
-    (v) => {
-      const digits = onlyDigits(v);
-      return digits.length === 10 || digits.length === 11;
-    },
-    { message: "Telefone inválido" }
-  ),
+  phone: z
+    .string()
+    .min(1, "Telefone obrigatório")
+    .refine(
+      (v) => {
+        const digits = onlyDigits(v);
+        return digits.length === 10 || digits.length === 11;
+      },
+      { message: "Telefone inválido" }
+    ),
   street: z.string().optional(),
   number: z.string().optional(),
   neighborhood: z.string().optional(),
@@ -117,7 +124,7 @@ export function FormData({ open, onClose, customer }: FormDataProps) {
   async function handleSubmit(data: FormData) {
     const payload = {
       ...data,
-      cpf: onlyDigits(data.cpf),
+      cpf: onlyDigits(data.cpf ?? ""),
       phone: onlyDigits(data.phone),
       zipCode: data.zipCode ? onlyDigits(data.zipCode) : undefined,
     };

@@ -22,6 +22,7 @@ import MapPage from "@/pages/Reservations/Map/MapPage";
 import ReservationCreatePage from "@/pages/Reservations/ReservationCreatePage";
 import MapTest from "@/pages/maps/maptest";
 import { ConsumptionsReportPage } from "@/pages/Reports/ConsumptionsReportPage";
+import FinancialReportsPage from "@/pages/Finance/Reports/FinancialReportsPage";
 
 export function AppRoutes() {
   return (
@@ -191,7 +192,7 @@ export function AppRoutes() {
         path="/finance/reports"
         element={
           <RequireAuth>
-            <div>Página de Relatórios Financeiros</div>
+            <FinancialReportsPage />
           </RequireAuth>
         }
       />

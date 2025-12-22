@@ -110,7 +110,7 @@ export function AccommodationCard({
 
               {reservation.amount ? (
                 <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Valor:</span>
+                  <span className="text-muted-foreground">Valor Diaria:</span>
                   <span>{formatValueToBRL(reservation.amount)}</span>
                 </div>
               ) : null}
@@ -167,11 +167,11 @@ export function AccommodationCard({
 
                 {(() => {
                   const totalValue =
-                    (reservation.total_reservation_value || 0) +
+                    (reservation.estimated_value || 0) +
                     (reservation.consumption_value || 0);
                   const paidValue = reservation.paid_amount || 0;
                   const balance = totalValue - paidValue;
-                  const canCheckout = balance <= 0;
+                  const canCheckout = balance == 0;
 
                   return (
                     <Button

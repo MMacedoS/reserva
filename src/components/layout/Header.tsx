@@ -18,6 +18,7 @@ import {
   LucideDoorClosedLocked,
   LucideConciergeBell,
   LucideTickets,
+  LucideBarChart3,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useState } from "react";
@@ -290,7 +291,7 @@ export function Header({ sidebarToggle, setSidebarToggle }: NavbarProps) {
                 <ul
                   className={`ml-8 mt-1 space-y-1 overflow-hidden transition-all duration-200 ${
                     openDropdown === "finance"
-                      ? "max-h-48 opacity-100"
+                      ? "max-h-64 opacity-100"
                       : "max-h-0 opacity-0"
                   }`}
                 >
@@ -332,6 +333,17 @@ export function Header({ sidebarToggle, setSidebarToggle }: NavbarProps) {
                       </Link>
                     </li>
                   </CashboxGuard>
+
+                  <li className="rounded hover:bg-gray-700 transition-colors">
+                    <Link
+                      to="/finance/reports"
+                      className="px-3 py-2 flex items-center gap-3 text-sm"
+                      onClick={handleLinkClick}
+                    >
+                      <LucideBarChart3 className="w-4 h-4 flex-shrink-0" />
+                      <span>Relatórios Financeiros</span>
+                    </Link>
+                  </li>
                 </ul>
               </li>
             </PermissionGuard>

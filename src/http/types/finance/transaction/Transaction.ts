@@ -9,6 +9,7 @@ export interface Transaction {
   created_at: string;
   type: string;
   canceled?: boolean;
+  reference_data?: any;
 }
 
 export type TransactionRequest = Omit<Transaction, "id"> & {

@@ -47,6 +47,49 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import * as XLSX from "xlsx";
 
+const formatPaymentMethod = (method: string): string => {
+  const methods: Record<string, string> = {
+    cash: "Dinheiro",
+    credit_card: "Cartão de Crédito",
+    debit_card: "Cartão de Débito",
+    transfer: "Transferência",
+    pix: "PIX",
+    others: "Outros",
+  };
+  return methods[method] || method;
+};
+
+const formatOrigin = (origin: string): string => {
+  const origins: Record<string, string> = {
+    pagamento: "Pagamento",
+    venda: "Venda",
+    sangria: "Sangria",
+    lancamento: "Lançamento",
+  };
+  return origins[origin] || origin;
+};
+
+const getDetailedDescription = (transaction: any): string => {
+  const refData = transaction.reference_data;
+
+  if (!refData) return transaction.description || "N/A";
+
+  if (transaction.origin === "pagamento" && refData.reservation_data) {
+    const reservation = refData.reservation_data;
+    const apartment = reservation.apartment?.name || "N/A";
+    const customer = reservation.customer?.name || "N/A";
+    const code = reservation.code || "N/A";
+
+    return `Reserva #${code} - Apt. ${apartment} - ${customer}`;
+  }
+
+  if (transaction.origin === "venda" && refData.sale_data) {
+    return `Venda - ${refData.sale_name || "N/A"}`;
+  }
+
+  return transaction.description || "N/A";
+};
+
 const columns: ColumnDef<Transaction>[] = [
   {
     accessorKey: "code",
@@ -57,10 +100,20 @@ const columns: ColumnDef<Transaction>[] = [
     },
   },
   {
+    accessorKey: "origin",
+    header: "Origem",
+    cell: ({ row }) => {
+      const origin = row.getValue("origin") as string;
+      return (
+        <div className="text-sm text-gray-600">{formatOrigin(origin)}</div>
+      );
+    },
+  },
+  {
     accessorKey: "description",
     header: "Descrição",
     cell: ({ row }) => (
-      <div className="font-medium">{row.getValue("description")}</div>
+      <div className="font-medium">{getDetailedDescription(row.original)}</div>
     ),
   },
   {
@@ -78,7 +131,26 @@ const columns: ColumnDef<Transaction>[] = [
     header: "Tipo",
     cell: ({ row }) => {
       const type = row.getValue("type") as string;
-      return <div className="text-sm text-gray-600 capitalize">{type}</div>;
+      const typeLabels: Record<string, string> = {
+        entrada: "Entrada",
+        saida: "Saída",
+        sangria: "Sangria",
+      };
+      return (
+        <div className="text-sm text-gray-600">{typeLabels[type] || type}</div>
+      );
+    },
+  },
+  {
+    accessorKey: "payment_form",
+    header: "Forma de Pagamento",
+    cell: ({ row }) => {
+      const method = row.getValue("payment_form") as string;
+      return (
+        <div className="text-sm text-gray-600">
+          {formatPaymentMethod(method)}
+        </div>
+      );
     },
   },
   {
@@ -91,14 +163,6 @@ const columns: ColumnDef<Transaction>[] = [
           {date ? formatDateWithTime(date) : "N/A"}
         </div>
       );
-    },
-  },
-  {
-    accessorKey: "payment_form",
-    header: "Forma de Pagamento",
-    cell: ({ row }) => {
-      const method = row.getValue("payment_form") as string;
-      return <div className="text-sm text-gray-600 capitalize">{method}</div>;
     },
   },
 ];
@@ -182,15 +246,15 @@ export function ReportTransactionsPage() {
 
     const tableData = data.summary.cashbox_transactions.map((transaction) => [
       transaction.code || "N/A",
-      transaction.description,
+      formatOrigin(transaction.origin),
+      getDetailedDescription(transaction),
       formatValueToBRL(transaction.amount),
       transaction.type === "entrada"
         ? "Entrada"
         : transaction.type === "saida"
         ? "Saída"
         : "Sangria",
-      transaction.payment_form,
-      transaction.origin,
+      formatPaymentMethod(transaction.payment_form),
       format(new Date(transaction.created_at), "dd/MM/yyyy HH:mm", {
         locale: ptBR,
       }),
@@ -198,7 +262,7 @@ export function ReportTransactionsPage() {
 
     autoTable(doc, {
       head: [
-        ["Código", "Descrição", "Valor", "Tipo", "Pagamento", "Origem", "Data"],
+        ["Código", "Origem", "Descrição", "Valor", "Tipo", "Pagamento", "Data"],
       ],
       body: tableData,
       startY: 75,
@@ -206,12 +270,12 @@ export function ReportTransactionsPage() {
       headStyles: { fillColor: [59, 130, 246] },
       columnStyles: {
         0: { cellWidth: 15 },
-        1: { cellWidth: 35 },
-        2: { cellWidth: 25 },
-        3: { cellWidth: 20 },
-        4: { cellWidth: 25 },
-        5: { cellWidth: 25 },
-        6: { cellWidth: 35 },
+        1: { cellWidth: 25 },
+        2: { cellWidth: 40 },
+        3: { cellWidth: 25 },
+        4: { cellWidth: 20 },
+        5: { cellWidth: 30 },
+        6: { cellWidth: 30 },
       },
     });
 
@@ -248,7 +312,8 @@ export function ReportTransactionsPage() {
     const transactionsData = data.summary.cashbox_transactions.map(
       (transaction) => ({
         Código: transaction.code || "N/A",
-        Descrição: transaction.description,
+        Origem: formatOrigin(transaction.origin),
+        Descrição: getDetailedDescription(transaction),
         Valor: transaction.amount,
         Tipo:
           transaction.type === "entrada"
@@ -256,8 +321,7 @@ export function ReportTransactionsPage() {
             : transaction.type === "saida"
             ? "Saída"
             : "Sangria",
-        "Forma de Pagamento": transaction.payment_form,
-        Origem: transaction.origin,
+        "Forma de Pagamento": formatPaymentMethod(transaction.payment_form),
         Data: format(new Date(transaction.created_at), "dd/MM/yyyy HH:mm", {
           locale: ptBR,
         }),

@@ -30,12 +30,14 @@ export function useSaveReservation() {
 
       if (!response.ok) {
         const errorBody = await response.json();
+        const errorMessage =
+          errorBody.data || errorBody.message || "Erro ao salvar reserva";
         showAutoDismissAlert({
           message: "Falha ao salvar",
-          description: errorBody.data?.message || "Erro ao salvar reserva",
+          description: errorMessage,
           duration: 5000,
         });
-        throw new Error(errorBody.message || "Erro ao salvar reserva");
+        throw new Error(errorMessage);
       }
 
       const json = await response.json();

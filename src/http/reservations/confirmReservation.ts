@@ -21,7 +21,9 @@ export function useConfirmReservation() {
 
       if (!response.ok) {
         const body = await response.json().catch(() => ({}));
-        throw new Error(body?.message || "Erro ao confirmar reserva");
+        throw new Error(
+          body?.data || body?.message || "Erro ao confirmar reserva",
+        );
       }
 
       return response.json();
@@ -36,7 +38,11 @@ export function useConfirmReservation() {
       });
     },
     onError: (error) => {
-      showAutoDismissAlert({ message: error.message, duration: 3000 });
+      showAutoDismissAlert({
+        message: "Erro ao confirmar reserva",
+        description: error.message,
+        duration: 3000,
+      });
     },
   });
 }

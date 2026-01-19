@@ -5,6 +5,7 @@ type Props = {
   daysInMonth: Date[];
   apartment: string;
   reservations: Reservation[];
+  onReservationClick?: (reservation: Reservation) => void;
 };
 
 // Helpers
@@ -29,17 +30,12 @@ const getSituationColor = (situation?: string): string => {
 
 export default function CalendarReservation({
   daysInMonth,
-  apartment,
   reservations,
+  onReservationClick,
 }: Props) {
   const DAY_WIDTH = 55;
   const BADGE_HEIGHT = 24;
   const BADGE_SPACING = 4;
-
-  console.log(
-    `Apartamento ${apartment}: ${reservations.length} reservas`,
-    reservations
-  );
 
   return (
     <div className="relative min-h-[80px]">
@@ -125,8 +121,9 @@ export default function CalendarReservation({
             title={`${customerName} - ${
               reservation.situation || "N/A"
             }\nCheck-in: ${checkin.toLocaleDateString(
-              "pt-BR"
+              "pt-BR",
             )}\nCheck-out: ${checkout.toLocaleDateString("pt-BR")}`}
+            onClick={() => onReservationClick?.(reservation)}
           >
             <span className="truncate">{customerName}</span>
           </Badge>

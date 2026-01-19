@@ -10,13 +10,27 @@ export function getApartments(page = 1, limit = 10) {
     queryKey: ["apartments", page],
     queryFn: async () => {
       const response = await fetchWithAuth(
-        `${environment.apiUrl}/${environment.apiVersion}/apartments?${attr}`
+        `${environment.apiUrl}/${environment.apiVersion}/apartments?${attr}`,
       );
       const json = await response.json();
       return {
         data: json.data.apartamentos,
         pagination: json.data.pagination,
       };
+    },
+  });
+}
+
+export function getApartmentsNotImpeded() {
+  const { fetchWithAuth } = useApi();
+  return useQuery({
+    queryKey: ["apartments", "notImpeded"],
+    queryFn: async () => {
+      const response = await fetchWithAuth(
+        `${environment.apiUrl}/${environment.apiVersion}/apartments-by-status`,
+      );
+      const json = await response.json();
+      return json.data;
     },
   });
 }

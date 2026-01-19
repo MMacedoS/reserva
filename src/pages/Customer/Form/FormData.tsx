@@ -20,7 +20,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { PatternFormat, type NumberFormatValues } from "react-number-format";
 import type { Customer } from "@/http/types/Customer/Customer";
@@ -39,7 +39,7 @@ const schema = z.object({
         const digits = onlyDigits(v);
         return digits.length === 11;
       },
-      { message: "CPF inválido" }
+      { message: "CPF inválido" },
     ),
   birthday: z.string().optional(),
   phone: z
@@ -50,7 +50,7 @@ const schema = z.object({
         const digits = onlyDigits(v);
         return digits.length === 10 || digits.length === 11;
       },
-      { message: "Telefone inválido" }
+      { message: "Telefone inválido" },
     ),
   street: z.string().optional(),
   number: z.string().optional(),
@@ -69,6 +69,8 @@ type FormDataProps = {
 };
 
 export function FormData({ open, onClose, customer }: FormDataProps) {
+  const [loadingCep, setLoadingCep] = useState(false);
+
   const form = useForm<FormData>({
     resolver: zodResolver(schema),
     mode: "onChange",
@@ -86,6 +88,38 @@ export function FormData({ open, onClose, customer }: FormDataProps) {
       zipCode: "",
     },
   });
+
+  const handleCepChange = async (cep: string) => {
+    const digits = onlyDigits(cep);
+
+    if (digits.length === 8) {
+      setLoadingCep(true);
+      try {
+        const response = await fetch(
+          `https://viacep.com.br/ws/${digits}/json/`,
+        );
+        const data = await response.json();
+
+        if (!data.erro) {
+          form.setValue("street", data.logradouro || "");
+          form.setValue("neighborhood", data.bairro || "");
+          form.setValue("city", data.localidade || "");
+          form.setValue("state", data.uf || "");
+          // Foca no campo de número após preencher
+          setTimeout(() => {
+            const numberInput = document.querySelector(
+              'input[name="number"]',
+            ) as HTMLInputElement;
+            numberInput?.focus();
+          }, 100);
+        }
+      } catch (error) {
+        console.error("Erro ao buscar CEP:", error);
+      } finally {
+        setLoadingCep(false);
+      }
+    }
+  };
 
   useEffect(() => {
     if (customer) {
@@ -243,11 +277,18 @@ export function FormData({ open, onClose, customer }: FormDataProps) {
                         placeholder="00000-000"
                         customInput={Input}
                         value={field.value || ""}
-                        onValueChange={(values: NumberFormatValues) =>
-                          field.onChange(values.value)
-                        }
+                        onValueChange={(values: NumberFormatValues) => {
+                          field.onChange(values.value);
+                          handleCepChange(values.value);
+                        }}
+                        disabled={loadingCep}
                       />
                     </FormControl>
+                    {loadingCep && (
+                      <p className="text-xs text-muted-foreground">
+                        Buscando endereço...
+                      </p>
+                    )}
                     <FormMessage />
                   </FormItem>
                 )}

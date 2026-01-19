@@ -1,13 +1,34 @@
 import { Sidebar } from "@/components/layout/Sidebar";
-import { getApartments } from "@/http/apartments/getApartments";
 import { useGetReservations } from "@/http/reservations/getReservations";
 import type { Apartment } from "@/http/types/apartments/Apartment";
 import type { Reservation } from "@/http/types/reservations/Reservation";
 import { useMemo, useState, useRef, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import CalendarReservation from "./CalendarReservation";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  LucidePencil,
+  LucideCheckCircle,
+  LucideLogIn,
+  LucideLogOut,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogFooter,
+  AlertDialogCancel,
+} from "@/components/ui/alert-dialog";
+import { useConfirmReservation } from "@/http/reservations/confirmReservation";
+import { useCheckinReservation } from "@/http/reservations/checkinReservation";
+import { useCheckoutReservation } from "@/http/reservations/checkoutReservation";
+import { ReservationFormDialog } from "../Reservations/Form/ReservationFormDialog";
+import { formatDateWithTime, formatValueToBRL } from "@/lib/utils";
+import { getApartmentsNotImpeded } from "@/http/apartments/getApartments";
 
 const getDaysInMonth = (year: number, month: number): Date[] => {
   const days: Date[] = [];
@@ -44,18 +65,80 @@ const formatMonthYear = (date: Date): string => {
 };
 
 const Map = () => {
+  const navigate = useNavigate();
   const [currentDate, setCurrentDate] = useState(new Date());
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const todayRef = useRef<HTMLDivElement>(null);
+  const [selectedReservation, setSelectedReservation] =
+    useState<Reservation | null>(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
+
+  const { mutateAsync: confirmReservation } = useConfirmReservation();
+  const { mutateAsync: checkinReservation } = useCheckinReservation();
+  const { mutateAsync: checkoutReservation } = useCheckoutReservation();
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
 
+  const handleReservationClick = (reservation: Reservation) => {
+    setSelectedReservation(reservation);
+    setDetailsOpen(true);
+  };
+
+  const handleEdit = () => {
+    setDetailsOpen(false);
+    setFormOpen(true);
+  };
+
+  const handleConfirm = async () => {
+    if (!selectedReservation) return;
+    await confirmReservation(selectedReservation.id);
+    setDetailsOpen(false);
+    navigate("/reservations/confirmations");
+  };
+
+  const handleCheckin = async () => {
+    if (!selectedReservation) return;
+    await checkinReservation(selectedReservation.id);
+    setDetailsOpen(false);
+  };
+
+  const handleCheckout = async () => {
+    if (!selectedReservation) return;
+    await checkoutReservation(selectedReservation.id);
+    setDetailsOpen(false);
+  };
+
+  const isCheckinAvailable = () => {
+    if (!selectedReservation) return false;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const checkinDate = new Date(selectedReservation.checkin);
+    checkinDate.setHours(0, 0, 0, 0);
+    return (
+      checkinDate.getTime() === today.getTime() &&
+      selectedReservation.situation !== "Hospedada"
+    );
+  };
+
+  const isCheckoutAvailable = () => {
+    if (!selectedReservation) return false;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const checkoutDate = new Date(selectedReservation.checkout);
+    checkoutDate.setHours(0, 0, 0, 0);
+    return (
+      checkoutDate.getTime() === today.getTime() &&
+      selectedReservation.situation === "Hospedada"
+    );
+  };
+
   const { data: apartmentsData, isLoading: isLoadingApartments } =
-    getApartments(1, 100);
+    getApartmentsNotImpeded();
   const apartments: Apartment[] = useMemo(
-    () => apartmentsData?.data || [],
-    [apartmentsData]
+    () => apartmentsData || [],
+    [apartmentsData],
   );
 
   // Buscar reservas do mês atual
@@ -72,7 +155,7 @@ const Map = () => {
 
   const reservations: Reservation[] = useMemo(
     () => reservationsData?.data || [],
-    [reservationsData]
+    [reservationsData],
   );
 
   const isLoading = isLoadingApartments || isLoadingReservations;
@@ -173,8 +256,8 @@ const Map = () => {
                             isTodayFlag
                               ? "bg-blue-100 text-blue-800"
                               : isWeekendFlag
-                              ? "bg-red-50 text-red-700"
-                              : "bg-white text-gray-700"
+                                ? "bg-red-50 text-red-700"
+                                : "bg-white text-gray-700"
                           }`}
                         >
                           <p className="text-xs font-medium">
@@ -193,7 +276,7 @@ const Map = () => {
                     {apartments.map((apartment) => {
                       // Filtrar reservas deste apartamento
                       const apartmentReservations = reservations.filter(
-                        (res) => res.apartment?.id === apartment.id
+                        (res) => res.apartment?.id === apartment.id,
                       );
 
                       return (
@@ -217,6 +300,7 @@ const Map = () => {
                             daysInMonth={daysInMonth}
                             apartment={apartment.name}
                             reservations={apartmentReservations}
+                            onReservationClick={handleReservationClick}
                           />
                         </div>
                       );
@@ -228,6 +312,128 @@ const Map = () => {
           </div>
         </div>
       </div>
+
+      <AlertDialog open={detailsOpen} onOpenChange={setDetailsOpen}>
+        <AlertDialogContent className="max-w-2xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Detalhes da Reserva</AlertDialogTitle>
+          </AlertDialogHeader>
+
+          {selectedReservation && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p className="text-sm font-semibold text-gray-600">Hóspede</p>
+                  <p className="text-base">
+                    {selectedReservation.customer?.name || "N/A"}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-gray-600">
+                    Apartamento
+                  </p>
+                  <p className="text-base">
+                    {selectedReservation.apartment?.name || "N/A"}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-gray-600">
+                    Check-in
+                  </p>
+                  <p className="text-base">
+                    {formatDateWithTime(selectedReservation.checkin)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-gray-600">
+                    Check-out
+                  </p>
+                  <p className="text-base">
+                    {formatDateWithTime(selectedReservation.checkout)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-gray-600">
+                    Situação
+                  </p>
+                  <p className="text-base">{selectedReservation.situation}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-gray-600">Valor</p>
+                  <p className="text-base">
+                    {selectedReservation.amount
+                      ? formatValueToBRL(selectedReservation.amount)
+                      : "N/A"}
+                  </p>
+                </div>
+                <div className="col-span-2">
+                  <p className="text-sm font-semibold text-gray-600">Tipo</p>
+                  <p className="text-base">
+                    {selectedReservation.type || "N/A"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-2 pt-4 border-t">
+                <Button
+                  onClick={handleEdit}
+                  variant="outline"
+                  className="flex items-center gap-2"
+                >
+                  <LucidePencil className="w-4 h-4" />
+                  Editar
+                </Button>
+
+                {selectedReservation.situation === "Reservada" && (
+                  <Button
+                    onClick={handleConfirm}
+                    variant="outline"
+                    className="flex items-center gap-2 text-green-600 hover:text-green-700"
+                  >
+                    <LucideCheckCircle className="w-4 h-4" />
+                    Confirmar
+                  </Button>
+                )}
+
+                {isCheckinAvailable() && (
+                  <Button
+                    onClick={handleCheckin}
+                    variant="outline"
+                    className="flex items-center gap-2 text-blue-600 hover:text-blue-700"
+                  >
+                    <LucideLogIn className="w-4 h-4" />
+                    Check-in
+                  </Button>
+                )}
+
+                {isCheckoutAvailable() && (
+                  <Button
+                    onClick={handleCheckout}
+                    variant="outline"
+                    className="flex items-center gap-2 text-orange-600 hover:text-orange-700"
+                  >
+                    <LucideLogOut className="w-4 h-4" />
+                    Check-out
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
+
+          <AlertDialogFooter>
+            <AlertDialogCancel>Fechar</AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <ReservationFormDialog
+        open={formOpen}
+        reservation={selectedReservation}
+        onClose={() => {
+          setFormOpen(false);
+          setSelectedReservation(null);
+        }}
+      />
     </Sidebar>
   );
 };

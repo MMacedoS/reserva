@@ -47,12 +47,8 @@ export default function AIAssistantPage() {
                         fazer reserva apt 102 para Maria valor 150
                       </code>
                       <code className="text-sm text-gray-700 block bg-gray-50 p-2 rounded">
-                        criar reserva apartamento 10 na data de 10 de fevereiro
-                        para João
-                      </code>
-                      <code className="text-sm text-gray-700 block bg-gray-50 p-2 rounded">
-                        criar reserva apartamento 15 de 10 de março até 15 de
-                        março para Ana
+                        criar reserva apartamento 05 na data de 10 de fevereiro
+                        até 11 de fevereiro para João valor 250
                       </code>
                       <code className="text-sm text-gray-700 block bg-gray-50 p-2 rounded">
                         criar reserva apt 10 para cpf 123.456.789-00 valor 200

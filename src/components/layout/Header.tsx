@@ -19,7 +19,7 @@ import {
   LucideConciergeBell,
   LucideTickets,
   LucideBarChart3,
-  LucideCommand,
+  Sparkles,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useState } from "react";
@@ -80,7 +80,7 @@ export function Header({ sidebarToggle, setSidebarToggle }: NavbarProps) {
               className="px-3 py-2 flex items-center gap-3"
               onClick={handleLinkClick}
             >
-              <LucideCommand className="w-5 h-5 flex-shrink-0" />
+              <Sparkles className="w-6 h-6" />
               <span>AI Assistant</span>
             </Link>
           </li>

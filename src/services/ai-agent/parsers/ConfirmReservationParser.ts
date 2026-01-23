@@ -33,10 +33,11 @@ export class ConfirmReservationParser implements CommandParser {
   }
 
   private extractApartment(input: string): string | null {
-    const aptMatch = input.match(
-      /(?:apartamento|apto\.?|apt\.?|do\s+apartamento|do\s+apt)\s+(\d+|[a-z0-9]+)/i,
-    );
-    if (aptMatch) return aptMatch[1];
+    console.log("Extracting apartment from input:", input);
+    // const aptMatch = input.match(
+    //   /(?:apartamento|apto\.?|apt\.?|do\s+apartamento|do\s+apt)\s+(\d+|[a-z0-9]+)/i,
+    // );
+    // if (aptMatch) return aptMatch[1];
 
     const reservaMatch = input.match(
       /(?:reserva|da\s+reserva)\s+(\d+|[a-z0-9]+)/i,

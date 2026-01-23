@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Sidebar } from "@/components/layout/Sidebar";
 import {
   Card,
@@ -14,6 +15,7 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { addDays } from "date-fns";
 import {
   Loader2,
+  LucideCheckCircle,
   LucideFileText,
   LucideListFilter,
   LucidePencil,
@@ -28,6 +30,7 @@ import type { Reservation } from "@/http/types/reservations/Reservation";
 import { MenuButtons } from "@/shared/components/MenuButtons";
 import { ReservationFormDialog } from "./Form/ReservationFormDialog";
 import { useDeleteReservation } from "@/http/reservations/deleteReservation";
+import { useConfirmReservation } from "@/http/reservations/confirmReservation";
 import {
   Select,
   SelectContent,
@@ -48,13 +51,36 @@ import {
 import { ReservationReport } from "@/shared/components";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import HoverCardToReserva from "@/shared/components/HoverCardToReserva";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export default function ReservationsPage() {
+  const navigate = useNavigate();
   const { mutateAsync: deleteReservation } = useDeleteReservation();
+  const { mutateAsync: confirmReservation } = useConfirmReservation();
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Reservation | null>(null);
   const [openTicket, setOpenTicket] = useState(false);
+  const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
+  const [reservationToConfirm, setReservationToConfirm] =
+    useState<Reservation | null>(null);
   const isMobile = useIsMobile();
+
+  const handleConfirmReservation = async () => {
+    if (!reservationToConfirm) return;
+    await confirmReservation(reservationToConfirm.id);
+    setConfirmDialogOpen(false);
+    setReservationToConfirm(null);
+    navigate("/reservations/confirmations");
+  };
 
   const columns: ColumnDef<Reservation>[] = useMemo(
     () => [
@@ -116,20 +142,26 @@ export default function ReservationsPage() {
                 setFormOpen(true);
               },
             },
+            ...(r.situation === "Reservada"
+              ? [
+                  {
+                    label: (
+                      <span className="flex items-center gap-2">
+                        <LucideCheckCircle className="w-4 h-4 text-green-600" />
+                        Confirmar
+                      </span>
+                    ),
+                    onClick: async () => {
+                      await confirmReservation(r.id);
+                      navigate("/reservations/confirmations");
+                    },
+                  },
+                ]
+              : []),
             {
               label: (
                 <span className="flex items-center gap-2">
-                  <LucideTrash2 className="w-4 h-4  text-red-600" /> Excluir
-                </span>
-              ),
-              onClick: async () => {
-                await deleteReservation(r.id);
-              },
-            },
-            {
-              label: (
-                <span className="flex items-center gap-2">
-                  <LucideFileText className="w-4 h-4 text-blue-600 justify-center" />
+                  <LucideFileText className="w-4 h-4 text-blue-600" />
                   Comprovante
                 </span>
               ),
@@ -138,12 +170,22 @@ export default function ReservationsPage() {
                 setOpenTicket(true);
               },
             },
+            {
+              label: (
+                <span className="flex items-center gap-2">
+                  <LucideTrash2 className="w-4 h-4 text-red-600" /> Excluir
+                </span>
+              ),
+              onClick: async () => {
+                await deleteReservation(r.id);
+              },
+            },
           ];
           return <MenuButtons actions={actions} />;
         },
       },
     ],
-    [deleteReservation]
+    [deleteReservation, confirmReservation, navigate],
   );
 
   const columnsMobile: ColumnDef<Reservation>[] = useMemo(
@@ -176,20 +218,26 @@ export default function ReservationsPage() {
                 setFormOpen(true);
               },
             },
+            ...(r.situation === "Reservada"
+              ? [
+                  {
+                    label: (
+                      <span className="flex items-center gap-2">
+                        <LucideCheckCircle className="w-4 h-4 text-green-600" />
+                        Confirmar
+                      </span>
+                    ),
+                    onClick: async () => {
+                      await confirmReservation(r.id);
+                      navigate("/reservations/confirmations");
+                    },
+                  },
+                ]
+              : []),
             {
               label: (
                 <span className="flex items-center gap-2">
-                  <LucideTrash2 className="w-4 h-4  text-red-600" /> Excluir
-                </span>
-              ),
-              onClick: async () => {
-                await deleteReservation(r.id);
-              },
-            },
-            {
-              label: (
-                <span className="flex items-center gap-2">
-                  <LucideFileText className="w-4 h-4 text-blue-600 justify-center" />
+                  <LucideFileText className="w-4 h-4 text-blue-600" />
                   Comprovante
                 </span>
               ),
@@ -198,12 +246,22 @@ export default function ReservationsPage() {
                 setOpenTicket(true);
               },
             },
+            {
+              label: (
+                <span className="flex items-center gap-2">
+                  <LucideTrash2 className="w-4 h-4 text-red-600" /> Excluir
+                </span>
+              ),
+              onClick: async () => {
+                await deleteReservation(r.id);
+              },
+            },
           ];
           return <MenuButtons actions={actions} />;
         },
       },
     ],
-    [deleteReservation]
+    [deleteReservation, confirmReservation, navigate],
   );
 
   const hoje = new Date();
@@ -411,6 +469,28 @@ export default function ReservationsPage() {
         reservation={editing}
         observation="Este é um relatório gerado automaticamente pelo sistema."
       />
+
+      <AlertDialog open={confirmDialogOpen} onOpenChange={setConfirmDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirmar Reserva</AlertDialogTitle>
+            <AlertDialogDescription>
+              Tem certeza que deseja confirmar a reserva de{" "}
+              <strong>{reservationToConfirm?.customer?.name}</strong> para o
+              apartamento{" "}
+              <strong>{reservationToConfirm?.apartment?.name}</strong>?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setReservationToConfirm(null)}>
+              Cancelar
+            </AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmReservation}>
+              Confirmar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Sidebar>
   );
 }

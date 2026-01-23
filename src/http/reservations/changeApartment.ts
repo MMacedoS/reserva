@@ -21,12 +21,14 @@ export function useChangeReservationApartment() {
           headers: { "Content-Type": "application/json" },
           credentials: "include",
           body: JSON.stringify({ new_apartment_id }),
-        }
+        },
       );
 
       if (!response.ok) {
         const errorBody = await response.json();
-        throw new Error(errorBody.message || "Erro ao trocar apartamento");
+        throw new Error(
+          errorBody.data || errorBody.message || "Erro ao trocar apartamento",
+        );
       }
 
       const json = await response.json();
@@ -37,7 +39,11 @@ export function useChangeReservationApartment() {
       queryClient.invalidateQueries({ queryKey: ["reservations"] });
     },
     onError: (error) => {
-      showAutoDismissAlert({ message: error.message });
+      showAutoDismissAlert({
+        message: "Erro ao trocar apartamento",
+        description: error.message,
+        duration: 3000,
+      });
     },
   });
 }

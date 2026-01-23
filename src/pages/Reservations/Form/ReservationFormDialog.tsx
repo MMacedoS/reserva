@@ -33,12 +33,11 @@ import {
 import {
   Select,
   SelectContent,
-  SelectGroup,
   SelectItem,
-  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import type {
   Reservation,
   ReservationRequest,
@@ -92,7 +91,7 @@ const schema = z
       const co = new Date(data.check_out);
       return co > ci;
     },
-    { path: ["check_out"], message: "Check-out deve ser após o check-in" }
+    { path: ["check_out"], message: "Check-out deve ser após o check-in" },
   );
 
 type FormData = z.infer<typeof schema>;
@@ -102,6 +101,7 @@ type Props = {
   onClose: () => void;
   reservation?: Reservation | null;
   apartmentId?: string | null;
+  onSuccess?: (reservationId: string | number) => void;
 };
 
 export function ReservationFormDialog({
@@ -109,6 +109,7 @@ export function ReservationFormDialog({
   onClose,
   reservation,
   apartmentId,
+  onSuccess,
 }: Props) {
   const [availableApartments, setAvailableApartments] = useState<any[]>([]);
   const hoje = new Date();
@@ -243,7 +244,13 @@ export function ReservationFormDialog({
       type: data.type as ReservationType,
       notes: data.notes,
     };
-    await saveReservation(payload);
+    const result = await saveReservation(payload);
+
+    // Se tiver callback de sucesso, chama com o ID da reserva
+    if (onSuccess && result?.data?.id) {
+      onSuccess(result.data.id);
+    }
+
     onClose();
   };
 
@@ -328,48 +335,45 @@ export function ReservationFormDialog({
                 <FormField
                   name="customer_id"
                   render={({ field }) => (
-                    <FormItem>
+                    <FormItem className="md:col-span-2">
                       <FormLabel>Hóspede</FormLabel>
                       <FormControl>
-                        <Select
+                        <Combobox
                           value={field.value}
                           onValueChange={field.onChange}
-                        >
-                          <SelectTrigger className="w-full">
-                            <SelectValue placeholder="Selecione o hóspede" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectGroup>
-                              <SelectLabel>Hóspedes</SelectLabel>
-                              {customers?.data?.map((c) => (
-                                <SelectItem key={c.id} value={String(c.id)}>
-                                  {c.name}
-                                </SelectItem>
-                              ))}
-                            </SelectGroup>
-                          </SelectContent>
-                        </Select>
+                          options={
+                            customers?.data?.map((c) => ({
+                              value: String(c.id),
+                              label: c.name,
+                            })) || []
+                          }
+                          placeholder="Selecione o hóspede"
+                          searchPlaceholder="Buscar hóspede..."
+                          emptyText="Nenhum hóspede encontrado."
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
+              </div>
 
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-1">
                 <FormField
                   name="apartment_ids"
                   render={({ field }) => {
                     const selectedFirst = (field.value || [])[0];
                     const selectedApt = availableApartments.find(
                       (a: any) =>
-                        String(a.uuid || a.id) === String(selectedFirst)
+                        String(a.uuid || a.id) === String(selectedFirst),
                     );
                     const buttonText = isEdit
                       ? selectedApt?.name ||
                         reservation?.apartment?.name ||
                         "Selecione o apartamento"
                       : field.value?.length
-                      ? `${field.value.length} Apt(s) selecionado(s)`
-                      : "Selecione os apartamentos";
+                        ? `${field.value.length} Apt(s) selecionado(s)`
+                        : "Selecione os apartamentos";
 
                     return (
                       <FormItem>
@@ -405,7 +409,7 @@ export function ReservationFormDialog({
                               availableApartments.map(
                                 (a: any, index: number) => {
                                   const value = String(
-                                    a.uuid || a.id || `${a.name}-${index}`
+                                    a.uuid || a.id || `${a.name}-${index}`,
                                   );
                                   const checked = isEdit
                                     ? field.value && field.value[0] === value
@@ -424,7 +428,7 @@ export function ReservationFormDialog({
                                           return;
                                         }
                                         const current: string[] = Array.isArray(
-                                          field.value
+                                          field.value,
                                         )
                                           ? field.value
                                           : [];
@@ -434,14 +438,14 @@ export function ReservationFormDialog({
                                           return;
                                         }
                                         field.onChange(
-                                          current.filter((v) => v !== value)
+                                          current.filter((v) => v !== value),
                                         );
                                       }}
                                     >
                                       {a.name} - {a.category}
                                     </DropdownMenuCheckboxItem>
                                   );
-                                }
+                                },
                               )
                             )}
                           </DropdownMenuContent>
@@ -452,75 +456,87 @@ export function ReservationFormDialog({
                   }}
                 />
 
-                <FormField
-                  name="guests"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Quantidade de Hóspedes</FormLabel>
-                      <FormControl>
-                        <Input
-                          type="number"
-                          min={1}
-                          value={field.value ?? 1}
-                          onChange={(e) =>
-                            field.onChange(e.target.valueAsNumber)
-                          }
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                <div className="flex gap-2">
+                  <FormField
+                    name="guests"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Qtd. Hóspedes</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            min={1}
+                            value={field.value ?? 1}
+                            onChange={(e) =>
+                              field.onChange(e.target.valueAsNumber)
+                            }
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-                <FormField
-                  name="amount"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Valor Total (R$)</FormLabel>
-                      <FormControl>
-                        <Input
-                          type="number"
-                          step="0.01"
-                          min={0}
-                          value={field.value ?? 0}
-                          onChange={(e) =>
-                            field.onChange(e.target.valueAsNumber)
-                          }
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                  <FormField
+                    name="amount"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Valor Total (R$)</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            step="0.01"
+                            min={0}
+                            value={field.value ?? 0}
+                            onChange={(e) =>
+                              field.onChange(e.target.valueAsNumber)
+                            }
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              </div>
 
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField
                   name="status"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Situação</FormLabel>
-                      <FormControl>
-                        <Select
-                          value={field.value}
-                          onValueChange={field.onChange}
-                        >
-                          <SelectTrigger className="w-full">
-                            <SelectValue placeholder="Selecione o status" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {RESERVATION_SITUATIONS.map((situation) => (
-                              <SelectItem
-                                key={situation.value}
-                                value={situation.value}
-                              >
-                                {situation.label}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
+                  render={({ field }) => {
+                    const availableSituations = isEdit
+                      ? RESERVATION_SITUATIONS
+                      : RESERVATION_SITUATIONS.filter(
+                          (s) => s.value === "Reservada",
+                        );
+
+                    return (
+                      <FormItem>
+                        <FormLabel>Situação</FormLabel>
+                        <FormControl>
+                          <Select
+                            value={field.value}
+                            onValueChange={field.onChange}
+                          >
+                            <SelectTrigger className="w-full">
+                              <SelectValue placeholder="Selecione o status" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {availableSituations.map((situation) => (
+                                <SelectItem
+                                  key={situation.value}
+                                  value={situation.value}
+                                >
+                                  {situation.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    );
+                  }}
                 />
 
                 <FormField

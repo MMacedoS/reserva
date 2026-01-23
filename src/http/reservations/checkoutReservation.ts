@@ -16,12 +16,14 @@ export function useCheckoutReservation() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
-        }
+        },
       );
 
       if (!response.ok) {
         const body = await response.json().catch(() => ({}));
-        throw new Error(body?.message || "Erro ao realizar check-out");
+        throw new Error(
+          body?.data || body?.message || "Erro ao realizar check-out",
+        );
       }
 
       return response.json();
@@ -40,7 +42,11 @@ export function useCheckoutReservation() {
       });
     },
     onError: (error) => {
-      showAutoDismissAlert({ message: error.message, duration: 3000 });
+      showAutoDismissAlert({
+        message: "Erro ao realizar check-out",
+        description: error.message,
+        duration: 3000,
+      });
     },
   });
 }

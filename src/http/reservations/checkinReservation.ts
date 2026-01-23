@@ -16,12 +16,14 @@ export function useCheckinReservation() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
-        }
+        },
       );
 
       if (!response.ok) {
         const body = await response.json().catch(() => ({}));
-        throw new Error(body?.message || "Erro ao realizar check-in");
+        throw new Error(
+          body?.data || body?.message || "Erro ao realizar check-in",
+        );
       }
 
       return response.json();
@@ -39,7 +41,11 @@ export function useCheckinReservation() {
       });
     },
     onError: (error) => {
-      showAutoDismissAlert({ message: error.message, duration: 3000 });
+      showAutoDismissAlert({
+        message: "Erro ao realizar check-in",
+        description: error.message,
+        duration: 3000,
+      });
     },
   });
 }

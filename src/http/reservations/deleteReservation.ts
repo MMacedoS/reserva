@@ -11,12 +11,14 @@ export function useDeleteReservation() {
     mutationFn: async (id: string) => {
       const response = await fetchWithAuth(
         `${environment.apiUrl}/${environment.apiVersion}/reservations/${id}`,
-        { method: "DELETE", credentials: "include" }
+        { method: "DELETE", credentials: "include" },
       );
 
       if (!response.ok) {
         const errorBody = await response.json();
-        throw new Error(errorBody.message || "Erro ao excluir reserva");
+        throw new Error(
+          errorBody.data || errorBody.message || "Erro ao excluir reserva",
+        );
       }
 
       const json = await response.json();
@@ -29,7 +31,11 @@ export function useDeleteReservation() {
       queryClient.invalidateQueries({ queryKey: ["dashboard-checkin-today"] });
     },
     onError: (error) => {
-      showAutoDismissAlert({ message: error.message });
+      showAutoDismissAlert({
+        message: "Erro ao excluir reserva",
+        description: error.message,
+        duration: 3000,
+      });
     },
   });
 }

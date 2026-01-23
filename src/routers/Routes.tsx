@@ -22,6 +22,7 @@ import ReservationCreatePage from "@/pages/Reservations/ReservationCreatePage";
 import { ConsumptionsReportPage } from "@/pages/Reports/ConsumptionsReportPage";
 import FinancialReportsPage from "@/pages/Finance/Reports/FinancialReportsPage";
 import Map from "@/pages/maps/map";
+import AIAssistantPage from "@/pages/AIAssistant/AIAssistantPage";
 
 export function AppRoutes() {
   return (
@@ -32,6 +33,14 @@ export function AppRoutes() {
         element={
           <RequireAuth>
             <DashboardPage />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/ai-assistant"
+        element={
+          <RequireAuth>
+            <AIAssistantPage />
           </RequireAuth>
         }
       />

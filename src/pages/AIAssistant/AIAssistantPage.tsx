@@ -7,13 +7,16 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { LucideCommand } from "lucide-react";
 
 export default function AIAssistantPage() {
   return (
     <Sidebar>
       <div className="container mx-auto px-2 sm:px-4 py-4 sm:py-8">
         <div className="mb-4 sm:mb-6">
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Assistente de IA</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
+            Assistente de IA
+          </h1>
           <p className="text-sm sm:text-base text-gray-600 mt-2">
             Use comandos em linguagem natural para gerenciar reservas, hóspedes
             e consumos
@@ -25,13 +28,15 @@ export default function AIAssistantPage() {
 
           <Card className="h-fit lg:sticky lg:top-4">
             <CardHeader className="bg-gradient-to-r from-blue-600 to-purple-600 text-white p-3 sm:p-6">
-              <CardTitle className="text-base sm:text-lg">📚 Guia de Comandos</CardTitle>
+              <CardTitle className="text-base sm:text-lg">
+                <LucideCommand className="inline-block mr-2" /> Guia de Comandos
+              </CardTitle>
             </CardHeader>
             <CardContent className="p-2 sm:p-4">
               <Accordion type="single" collapsible className="w-full">
                 <AccordionItem value="criar-reserva">
                   <AccordionTrigger className="text-blue-600 font-semibold hover:no-underline">
-                     Criar Reserva
+                    Criar Reserva
                   </AccordionTrigger>
                   <AccordionContent>
                     <div className="space-y-2">
@@ -54,7 +59,7 @@ export default function AIAssistantPage() {
                       </code>
                       <div className="bg-blue-50 border-l-4 border-blue-500 p-3 mt-3">
                         <p className="text-xs text-gray-700 font-semibold mb-2">
-                           Sistema Interativo:
+                          Sistema Interativo:
                         </p>
                         <ul className="text-xs text-gray-600 space-y-1 list-disc list-inside">
                           <li>Se não informar o valor, o sistema pergunta</li>
@@ -90,7 +95,7 @@ export default function AIAssistantPage() {
 
                 <AccordionItem value="checkin">
                   <AccordionTrigger className="text-indigo-600 font-semibold hover:no-underline text-sm sm:text-base">
-                     Fazer Check-in
+                    Fazer Check-in
                   </AccordionTrigger>
                   <AccordionContent>
                     <div className="space-y-2">
@@ -106,7 +111,7 @@ export default function AIAssistantPage() {
 
                 <AccordionItem value="consumo">
                   <AccordionTrigger className="text-purple-600 font-semibold hover:no-underline text-sm sm:text-base">
-                     Adicionar Consumo
+                    Adicionar Consumo
                   </AccordionTrigger>
                   <AccordionContent>
                     <div className="space-y-2">
@@ -125,7 +130,7 @@ export default function AIAssistantPage() {
 
                 <AccordionItem value="pagamento">
                   <AccordionTrigger className="text-cyan-600 font-semibold hover:no-underline text-sm sm:text-base">
-                     Adicionar Pagamento
+                    Adicionar Pagamento
                   </AccordionTrigger>
                   <AccordionContent>
                     <div className="space-y-2">
@@ -177,7 +182,7 @@ export default function AIAssistantPage() {
                         faça check-out apt 102
                       </code>
                       <p className="text-xs text-gray-600 mt-2">
-                       Certifique-se de que não há saldo pendente
+                        Certifique-se de que não há saldo pendente
                       </p>
                     </div>
                   </AccordionContent>
@@ -185,7 +190,7 @@ export default function AIAssistantPage() {
 
                 <AccordionItem value="cadastrar">
                   <AccordionTrigger className="text-green-600 font-semibold hover:no-underline text-sm sm:text-base">
-                   Cadastrar Hóspede
+                    Cadastrar Hóspede
                   </AccordionTrigger>
                   <AccordionContent>
                     <div className="space-y-2">
@@ -196,7 +201,7 @@ export default function AIAssistantPage() {
                         cadastre hóspede João email joao@email.com
                       </code>
                       <p className="text-xs text-gray-600 mt-2">
-                       Telefone e email são opcionais
+                        Telefone e email são opcionais
                       </p>
                     </div>
                   </AccordionContent>
@@ -204,7 +209,7 @@ export default function AIAssistantPage() {
 
                 <AccordionItem value="consultar">
                   <AccordionTrigger className="text-orange-600 font-semibold hover:no-underline text-sm sm:text-base">
-                   Consultar Valores
+                    Consultar Valores
                   </AccordionTrigger>
                   <AccordionContent>
                     <div className="space-y-2">
@@ -223,7 +228,7 @@ export default function AIAssistantPage() {
 
                 <AccordionItem value="exemplo-fluxo">
                   <AccordionTrigger className="text-pink-600 font-semibold hover:no-underline text-sm sm:text-base">
-                   Exemplos de Conversação
+                    Exemplos de Conversação
                   </AccordionTrigger>
                   <AccordionContent>
                     <div className="space-y-3 sm:space-y-4">
@@ -233,25 +238,23 @@ export default function AIAssistantPage() {
                         </p>
                         <div className="space-y-1 text-xs">
                           <p className="text-blue-600">
-                           Você: criar reserva apt 10 para João
+                            Você: criar reserva apt 10 para João
                           </p>
                           <p className="text-gray-600">
-                           IA: Qual o valor da diária?
+                            IA: Qual o valor da diária?
                           </p>
                           <p className="text-blue-600">👤 Você: 150</p>
-                          <p className="text-green-600">
-                           IA: Reserva criada!
-                          </p>
+                          <p className="text-green-600">IA: Reserva criada!</p>
                         </div>
                       </div>
 
                       <div className="bg-gradient-to-r from-orange-50 to-yellow-50 p-2 sm:p-3 rounded-lg border border-orange-200">
                         <p className="text-xs font-semibold text-orange-700 mb-2">
-                         Exemplo 2: Múltiplos hóspedes
+                          Exemplo 2: Múltiplos hóspedes
                         </p>
                         <div className="space-y-1 text-xs">
                           <p className="text-blue-600 break-words">
-                           Você: criar reserva apt 10 para João valor 200
+                            Você: criar reserva apt 10 para João valor 200
                           </p>
                           <p className="text-gray-600 break-words">
                             IA: Encontrei 3 hóspedes "João". Digite o CPF:

@@ -9,6 +9,7 @@ import {
   LucideEdit2,
   LucideLogOut,
   LucideShoppingBasket,
+  Plus,
 } from "lucide-react";
 
 type Props = {
@@ -22,6 +23,7 @@ type Props = {
   onAddPerDiem: () => void;
   onEdit: () => void;
   onCheckout: () => void;
+  onQuickReservation: () => void;
 };
 
 export function AccommodationCard({
@@ -35,6 +37,7 @@ export function AccommodationCard({
   onAddPerDiem,
   onEdit,
   onCheckout,
+  onQuickReservation,
 }: Props) {
   const reservation = apt.reservation;
   const hasReservation = !!reservation;
@@ -121,7 +124,7 @@ export function AccommodationCard({
                   <span>
                     {formatValueToBRL(
                       reservation.estimated_value +
-                        reservation.consumption_value
+                        reservation.consumption_value,
                     )}
                   </span>
                 </div>
@@ -193,8 +196,19 @@ export function AccommodationCard({
             )}
           </>
         ) : (
-          <div className="text-sm text-muted-foreground">
-            Sem reserva ativa.
+          <div className="space-y-2">
+            <div className="text-sm text-muted-foreground text-center py-2">
+              Sem reserva ativa.
+            </div>
+            <Button
+              size="sm"
+              className="w-full"
+              variant="default"
+              onClick={onQuickReservation}
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Ocupar Apartamento
+            </Button>
           </div>
         )}
       </CardContent>

@@ -101,6 +101,7 @@ type Props = {
   onClose: () => void;
   reservation?: Reservation | null;
   apartmentId?: string | null;
+  onSuccess?: (reservationId: string | number) => void;
 };
 
 export function ReservationFormDialog({
@@ -108,6 +109,7 @@ export function ReservationFormDialog({
   onClose,
   reservation,
   apartmentId,
+  onSuccess,
 }: Props) {
   const [availableApartments, setAvailableApartments] = useState<any[]>([]);
   const hoje = new Date();
@@ -242,7 +244,13 @@ export function ReservationFormDialog({
       type: data.type as ReservationType,
       notes: data.notes,
     };
-    await saveReservation(payload);
+    const result = await saveReservation(payload);
+
+    // Se tiver callback de sucesso, chama com o ID da reserva
+    if (onSuccess && result?.data?.id) {
+      onSuccess(result.data.id);
+    }
+
     onClose();
   };
 

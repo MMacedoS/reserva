@@ -13,7 +13,7 @@ export function checkProductAvailability(productId: string, quantity: number) {
         {
           method: "GET",
           credentials: "include",
-        }
+        },
       );
 
       if (!response.ok) {
@@ -23,6 +23,6 @@ export function checkProductAvailability(productId: string, quantity: number) {
       return response.json();
     },
     enabled: !!productId && quantity > 0,
-    staleTime: 1000 * 30,
+    staleTime: 1000,
   });
 }

@@ -23,10 +23,10 @@ export function ProductCard({
     if (product.status === "inactive") {
       return <Badge variant="destructive">Inativo</Badge>;
     }
-    if (product.stock_quantity === 0 || product.stock === 0) {
+    if (product.stock === 0 || product.stock_quantity === 0) {
       return <Badge variant="outline">Sem Estoque</Badge>;
     }
-    if ((product.stock_quantity || product.stock || 0) <= 5) {
+    if ((product.stock || product.stock_quantity || 0) <= 5) {
       return (
         <Badge className="bg-yellow-100 text-yellow-800">Estoque Baixo</Badge>
       );
@@ -34,7 +34,7 @@ export function ProductCard({
     return <Badge className="bg-green-100 text-green-800">Disponível</Badge>;
   };
 
-  const isLowStock = (product.stock_quantity || product.stock || 0) <= 5;
+  const isLowStock = (product.stock || product.stock_quantity || 0) <= 5;
 
   return (
     <Card
@@ -66,7 +66,7 @@ export function ProductCard({
           <div>
             <span className="text-gray-500">Estoque:</span>
             <p className="font-medium">
-              {product.stock_quantity || product.stock || 0} un
+              {product.stock || product.stock_quantity || 0} un
             </p>
           </div>
           {product.category && (

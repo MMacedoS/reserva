@@ -24,7 +24,7 @@ export function useGetProductCategories() {
         {
           method: "GET",
           credentials: "include",
-        }
+        },
       );
 
       if (!response.ok) {
@@ -34,6 +34,6 @@ export function useGetProductCategories() {
 
       return response.json();
     },
-    staleTime: 5 * 60 * 1000, // 5 minutos
+    staleTime: 30 * 1000,
   });
 }

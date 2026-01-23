@@ -50,13 +50,12 @@ export const getProducts = ({
     queryKey: ["products", queryString],
     queryFn: async () => {
       const response = await fetchWithAuth(
-        `${environment.apiUrl}/${environment.apiVersion}/products?${queryString}`
+        `${environment.apiUrl}/${environment.apiVersion}/products?${queryString}`,
       );
       if (!response.ok) {
         throw new Error("Erro ao carregar produtos");
       }
       return response.json() as Promise<ProductsResponse>;
     },
-    staleTime: 30000, // 30 segundos
   });
 };

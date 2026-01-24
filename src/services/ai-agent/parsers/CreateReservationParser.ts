@@ -117,7 +117,6 @@ export class CreateReservationParser implements CommandParser {
     const dateMatch = input.match(
       /(?:até|ate|saída|saida)\s+(\d{1,2})\s+de\s+(janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)/i,
     );
-
     if (dateMatch) {
       const day = dateMatch[1].padStart(2, "0");
       const month = this.getMonthNumber(dateMatch[2]);
@@ -125,7 +124,6 @@ export class CreateReservationParser implements CommandParser {
       return `${year}-${month}-${day}`;
     }
     const shortDateMatch = input.match(/(?:até|ate)\s+(\d{1,2})\/(\d{1,2})/i);
-
     if (shortDateMatch) {
       const day = shortDateMatch[1].padStart(2, "0");
       const month = shortDateMatch[2].padStart(2, "0");

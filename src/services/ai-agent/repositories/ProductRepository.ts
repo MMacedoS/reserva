@@ -8,7 +8,10 @@ export class ProductRepository {
   }
 
   findByName(name: string): any | null {
-    const products = this.productsData?.data?.products || [];
+    const products = this.productsData?.data?.data?.products || [];
+
+    console.log("Finding product by name:", name);
+    console.log(products);
 
     return (
       products.find((product: any) =>
@@ -18,7 +21,7 @@ export class ProductRepository {
   }
 
   findSimilar(name: string): any[] {
-    const products = this.productsData?.data?.products || [];
+    const products = this.productsData?.data?.data?.products || [];
 
     return products.filter((product: any) =>
       StringUtils.contains(product.name || "", name),
@@ -26,6 +29,6 @@ export class ProductRepository {
   }
 
   getAll(): any[] {
-    return this.productsData?.data?.products || [];
+    return this.productsData?.data?.data?.products || [];
   }
 }

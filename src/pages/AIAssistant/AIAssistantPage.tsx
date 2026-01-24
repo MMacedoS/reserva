@@ -7,6 +7,22 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  AlertTriangle,
+  Bot,
+  Calendar,
+  CheckCheck,
+  Command,
+  DollarSign,
+  DoorClosed,
+  DoorOpen,
+  InfoIcon,
+  LucideCreditCard,
+  LucideShoppingCart,
+  MessageCircle,
+  User,
+  User2,
+} from "lucide-react";
 
 export default function AIAssistantPage() {
   return (
@@ -20,18 +36,21 @@ export default function AIAssistantPage() {
           </p>
         </div>
 
-        <div className="grid lg:grid-cols-[1fr_400px] gap-6">
+        <div className="grid lg:grid-cols-[1fr_700px] gap-2">
           <AIAssistant />
 
           <Card className="h-fit sticky top-4">
             <CardHeader className="bg-gradient-to-r from-blue-600 to-purple-600 text-white">
-              <CardTitle className="text-lg">📚 Guia de Comandos</CardTitle>
+              <CardTitle className="text-lg">
+                {" "}
+                <Command className="inline-block mr-2" /> Guia de Comandos
+              </CardTitle>
             </CardHeader>
             <CardContent className="p-4">
               <Accordion type="single" collapsible className="w-full">
                 <AccordionItem value="criar-reserva">
                   <AccordionTrigger className="text-blue-600 font-semibold hover:no-underline">
-                    📋 Criar Reserva
+                    <Calendar className="inline-block mr-2" /> Criar Reserva
                   </AccordionTrigger>
                   <AccordionContent>
                     <div className="space-y-2">
@@ -74,7 +93,8 @@ export default function AIAssistantPage() {
 
                 <AccordionItem value="confirmar-reserva">
                   <AccordionTrigger className="text-emerald-600 font-semibold hover:no-underline">
-                    ✅ Confirmar Reserva
+                    <CheckCheck className="inline-block mr-2" /> Confirmar
+                    Reserva
                   </AccordionTrigger>
                   <AccordionContent>
                     <div className="space-y-2">
@@ -90,7 +110,8 @@ export default function AIAssistantPage() {
 
                 <AccordionItem value="checkin">
                   <AccordionTrigger className="text-indigo-600 font-semibold hover:no-underline">
-                    🔑 Fazer Check-in
+                    <DoorOpen className="inline-block mr-2 text-green-600" />{" "}
+                    Fazer Check-in
                   </AccordionTrigger>
                   <AccordionContent>
                     <div className="space-y-2">
@@ -106,7 +127,8 @@ export default function AIAssistantPage() {
 
                 <AccordionItem value="consumo">
                   <AccordionTrigger className="text-purple-600 font-semibold hover:no-underline">
-                    🛒 Adicionar Consumo
+                    <LucideShoppingCart className="inline-block mr-2" />{" "}
+                    Adicionar Consumo
                   </AccordionTrigger>
                   <AccordionContent>
                     <div className="space-y-2">
@@ -125,7 +147,8 @@ export default function AIAssistantPage() {
 
                 <AccordionItem value="pagamento">
                   <AccordionTrigger className="text-cyan-600 font-semibold hover:no-underline">
-                    💳 Adicionar Pagamento
+                    <LucideCreditCard className="inline-block mr-2" /> Adicionar
+                    Pagamento
                   </AccordionTrigger>
                   <AccordionContent>
                     <div className="space-y-2">
@@ -166,7 +189,7 @@ export default function AIAssistantPage() {
 
                 <AccordionItem value="checkout">
                   <AccordionTrigger className="text-red-600 font-semibold hover:no-underline">
-                    🚪 Fazer Checkout
+                    <DoorClosed className="inline-block mr-2" /> Fazer Checkout
                   </AccordionTrigger>
                   <AccordionContent>
                     <div className="space-y-2">
@@ -185,7 +208,7 @@ export default function AIAssistantPage() {
 
                 <AccordionItem value="cadastrar">
                   <AccordionTrigger className="text-green-600 font-semibold hover:no-underline">
-                    👤 Cadastrar Hóspede
+                    <User2 className="inline-block mr-2" /> Cadastrar Hóspede
                   </AccordionTrigger>
                   <AccordionContent>
                     <div className="space-y-2">
@@ -196,7 +219,8 @@ export default function AIAssistantPage() {
                         cadastre hóspede João email joao@email.com
                       </code>
                       <p className="text-xs text-gray-600 mt-2">
-                        💡 Telefone e email são opcionais
+                        <AlertTriangle className="inline-block mr-2 text-yellow-500" />{" "}
+                        Telefone e email são opcionais
                       </p>
                     </div>
                   </AccordionContent>
@@ -204,7 +228,8 @@ export default function AIAssistantPage() {
 
                 <AccordionItem value="consultar">
                   <AccordionTrigger className="text-orange-600 font-semibold hover:no-underline">
-                    💰 Consultar Valores
+                    <DollarSign className="inline-block mr-2" /> Consultar
+                    Valores
                   </AccordionTrigger>
                   <AccordionContent>
                     <div className="space-y-2">
@@ -223,68 +248,88 @@ export default function AIAssistantPage() {
 
                 <AccordionItem value="exemplo-fluxo">
                   <AccordionTrigger className="text-pink-600 font-semibold hover:no-underline">
-                    💬 Exemplos de Conversação
+                    <MessageCircle className="inline-block mr-2" /> Exemplos de
+                    Conversação
                   </AccordionTrigger>
                   <AccordionContent>
                     <div className="space-y-4">
                       <div className="bg-gradient-to-r from-pink-50 to-purple-50 p-3 rounded-lg border border-pink-200">
                         <p className="text-xs font-semibold text-pink-700 mb-2">
-                          📌 Exemplo 1: Sistema pergunta o valor
+                          <InfoIcon className="inline-block mr-2" /> Exemplo 1:
+                          Sistema pergunta o valor
                         </p>
                         <div className="space-y-1 text-xs">
                           <p className="text-blue-600">
-                            👤 Você: criar reserva apt 10 para João
+                            <User className="inline-block mr-2" /> Você: criar
+                            reserva apt 10 para João
                           </p>
                           <p className="text-gray-600">
-                            🤖 IA: Qual o valor da diária?
+                            <Bot className="w-4 h-4 text-blue-600" /> IA: Qual o
+                            valor da diária?
                           </p>
-                          <p className="text-blue-600">👤 Você: 150</p>
+                          <p className="text-blue-600">
+                            <User className="inline-block mr-2" /> Você: 150
+                          </p>
                           <p className="text-green-600">
-                            ✅ IA: Reserva criada!
+                            <Bot className="w-4 h-4 text-blue-600" /> IA:
+                            Reserva criada!
                           </p>
                         </div>
                       </div>
 
                       <div className="bg-gradient-to-r from-orange-50 to-yellow-50 p-3 rounded-lg border border-orange-200">
                         <p className="text-xs font-semibold text-orange-700 mb-2">
-                          📌 Exemplo 2: Múltiplos hóspedes
+                          <InfoIcon className="inline-block mr-2" /> Exemplo 2:
+                          Múltiplos hóspedes
                         </p>
                         <div className="space-y-1 text-xs">
                           <p className="text-blue-600">
-                            👤 Você: criar reserva apt 10 para João valor 200
+                            <User className="inline-block mr-2" /> Você: criar
+                            reserva apt 10 para João valor 200
                           </p>
                           <p className="text-gray-600">
-                            🤖 IA: Encontrei 3 hóspedes "João". Digite o CPF:
+                            <Bot className="w-4 h-4 text-blue-600" /> IA:
+                            Encontrei 3 hóspedes "João". Digite o CPF:
                           </p>
                           <p className="text-blue-600">
-                            👤 Você: 123.456.789-00
+                            <User className="inline-block mr-2" /> Você:
+                            123.456.789-00
                           </p>
                           <p className="text-green-600">
-                            ✅ IA: Reserva criada para João Silva!
+                            <Bot className="w-4 h-4 text-blue-600" /> IA:
+                            Reserva criada para João Silva!
                           </p>
                         </div>
                       </div>
 
                       <div className="bg-gradient-to-r from-cyan-50 to-blue-50 p-3 rounded-lg border border-cyan-200">
                         <p className="text-xs font-semibold text-cyan-700 mb-2">
-                          📌 Exemplo 3: Responder com nome completo
+                          <InfoIcon className="inline-block mr-2" /> Exemplo 3:
+                          Responder com nome completo
                         </p>
                         <div className="space-y-1 text-xs">
                           <p className="text-blue-600">
-                            👤 Você: fazer reserva apt 15 para Maria
+                            <User className="inline-block mr-2" /> Você: fazer
+                            reserva apt 15 para Maria
                           </p>
                           <p className="text-gray-600">
-                            🤖 IA: Encontrei 2 hóspedes "Maria"...
+                            <Bot className="w-4 h-4 text-blue-600" /> IA:
+                            Encontrei 2 hóspedes "Maria"...
                           </p>
                           <p className="text-blue-600">
-                            👤 Você: Maria Silva Santos
+                            <User className="inline-block mr-2" /> Você: Maria
+                            Silva Santos
                           </p>
                           <p className="text-gray-600">
-                            🤖 IA: Qual o valor da diária?
+                            <Bot className="w-4 h-4 text-blue-600" /> IA: Qual o
+                            valor da diária?
                           </p>
-                          <p className="text-blue-600">👤 Você: R$ 180</p>
+                          <p className="text-blue-600">
+                            <User className="inline-block mr-2" /> Você: R$ 180
+                          </p>
                           <p className="text-green-600">
-                            ✅ IA: Reserva criada!
+                            <Bot className="w-4 h-4 text-blue-600" /> IA:
+                            Reserva criada!
                           </p>
                         </div>
                       </div>

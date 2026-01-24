@@ -105,9 +105,9 @@ export function AIAssistant() {
 
       <CardContent className="p-6">
         {history.length === 0 && (
-          <div className="mb-6 p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg border border-blue-200">
-            <p className="text-sm font-semibold mb-3 flex items-center gap-2 text-gray-700">
-              <Bot className="w-4 h-4 text-blue-600" />
+          <div className="mb-6 p-3 sm:p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg border border-blue-200">
+            <p className="text-xs sm:text-sm font-semibold mb-3 flex items-center gap-2 text-gray-700">
+              <Bot className="w-4 h-4 text-blue-600 flex-shrink-0" />
               Experimente estes comandos:
             </p>
             <div className="space-y-2">
@@ -116,10 +116,12 @@ export function AIAssistant() {
                   key={idx}
                   variant="outline"
                   size="sm"
-                  className="w-full justify-start text-left hover:bg-blue-50 transition-colors"
+                  className="w-full justify-start text-left hover:bg-blue-50 transition-colors h-auto py-2 px-3"
                   onClick={() => useExample(cmd)}
                 >
-                  <span className="text-gray-700">{cmd}</span>
+                  <span className="text-gray-700 text-xs sm:text-sm break-words whitespace-normal leading-relaxed">
+                    {cmd}
+                  </span>
                 </Button>
               ))}
             </div>

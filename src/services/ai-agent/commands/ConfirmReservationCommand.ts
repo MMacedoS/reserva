@@ -3,11 +3,9 @@ import type {
   AgentHooks,
   ConfirmReservationParams,
 } from "../types/AgentTypes";
-import { ApartmentRepository } from "../repositories/ApartmentRepository";
 import { ReservationRepository } from "../repositories/ReservationRepository";
 
 export class ConfirmReservationCommand implements AgentCommand {
-  private apartmentRepo: ApartmentRepository;
   private reservationRepo: ReservationRepository;
   private params: ConfirmReservationParams;
   private hooks: AgentHooks;
@@ -15,7 +13,6 @@ export class ConfirmReservationCommand implements AgentCommand {
   constructor(params: ConfirmReservationParams, hooks: AgentHooks) {
     this.params = params;
     this.hooks = hooks;
-    this.apartmentRepo = new ApartmentRepository(hooks.apartments);
     this.reservationRepo = new ReservationRepository(hooks.reservations);
   }
 

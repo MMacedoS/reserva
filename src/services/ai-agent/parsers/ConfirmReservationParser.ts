@@ -18,29 +18,25 @@ export class ConfirmReservationParser implements CommandParser {
   }
 
   parse(input: string): AgentCommand | null {
-    const apartmentMatch = this.extractApartment(input);
+    const reservationId = this.extractApartment(input);
 
-    if (!apartmentMatch) {
+    if (!reservationId) {
       return null;
     }
 
     return new ConfirmReservationCommand(
       {
-        apartmentName: apartmentMatch,
+        reservationId: reservationId,
       },
       this.hooks,
     );
   }
 
   private extractApartment(input: string): string | null {
-    const aptMatch = input.match(
-      /(?:apartamento|apto\.?|apt\.?|do\s+apartamento|do\s+apt)\s+(\d+|[a-z0-9]+)/i,
-    );
-    if (aptMatch) return aptMatch[1];
-
     const reservaMatch = input.match(
       /(?:reserva|da\s+reserva)\s+(\d+|[a-z0-9]+)/i,
     );
+
     if (reservaMatch) return reservaMatch[1];
 
     const numMatch = input.match(/\b(\d+)\b/);

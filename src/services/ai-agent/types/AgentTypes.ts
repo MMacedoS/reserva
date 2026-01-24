@@ -100,7 +100,7 @@ export interface CheckoutReservationParams {
 }
 
 export interface ConfirmReservationParams {
-  apartmentName: string;
+  reservationId: string;
 }
 
 export interface AddPaymentParams {

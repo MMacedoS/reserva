@@ -101,8 +101,8 @@ export default function CalendarReservation({
         const stackIndex = overlappingReservations.length;
 
         // Calcular posição e largura
-        const left = startIndex * DAY_WIDTH;
-        const width = (endIndex - startIndex + 1) * DAY_WIDTH;
+        const left = startIndex * DAY_WIDTH + 25;
+        const width = (endIndex - startIndex + 1) * DAY_WIDTH - 50;
         const top = 8 + stackIndex * (BADGE_HEIGHT + BADGE_SPACING);
 
         const customerName = reservation.customer?.name || "Sem nome";

@@ -35,6 +35,13 @@ export class AddConsumptionCommand implements AgentCommand {
       return this.noActiveReservationMessage(apartment.name);
     }
 
+    if (
+      reservation.status !== "active" &&
+      reservation.situation !== "Hospedada"
+    ) {
+      return this.noActiveReservationMessage(apartment.name);
+    }
+
     const product = this.findProduct();
     if (!product) {
       return this.suggestSimilarProducts();

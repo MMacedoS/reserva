@@ -79,10 +79,10 @@ export default function AIAssistantPage() {
                   <AccordionContent>
                     <div className="space-y-2">
                       <code className="text-sm text-gray-700 block bg-gray-50 p-2 rounded">
-                        confirmar reserva apartamento 101
+                        confirmar reserva 101
                       </code>
                       <code className="text-sm text-gray-700 block bg-gray-50 p-2 rounded">
-                        confirme reserva apt 102
+                        confirme reserva 102
                       </code>
                     </div>
                   </AccordionContent>

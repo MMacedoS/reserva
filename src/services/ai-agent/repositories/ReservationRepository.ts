@@ -5,7 +5,7 @@ export class ReservationRepository {
   }
 
   findActiveByApartmentId(apartmentId: string): any | null {
-    const reservations = this.reservationsData?.data?.data || [];
+    const reservations = this.reservationsData?.data || [];
 
     return (
       reservations.find(
@@ -18,7 +18,7 @@ export class ReservationRepository {
   }
 
   findById(reservationId: string): any | null {
-    const reservations = this.reservationsData?.data?.data || [];
+    const reservations = this.reservationsData?.data || [];
 
     return (
       reservations.find(
@@ -30,6 +30,6 @@ export class ReservationRepository {
   }
 
   getAll(): any[] {
-    return this.reservationsData?.data?.data || [];
+    return this.reservationsData?.data || [];
   }
 }

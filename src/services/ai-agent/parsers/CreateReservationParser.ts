@@ -56,10 +56,15 @@ export class CreateReservationParser implements CommandParser {
   }
 
   private extractApartment(input: string): string | null {
-    const match = input.match(
-      /(?:apartamento|apto\.?|apt\.?)\s+(\d+|[a-z0-9]+)/i,
+    // Tentar diferentes padrões de extração
+    const aptMatch = input.match(
+      /(?:apartamento|apto\.?|apt\.?|no\s+apartamento|no\s+apt|para\s+o\s+apartamento|para\s+o\s+apt)\s+(\d+|[a-z0-9]+)/i,
     );
-    return match ? match[1] : null;
+    if (aptMatch) return aptMatch[1];
+
+    // Buscar número isolado como fallback
+    const numMatch = input.match(/\b(\d+)\b/);
+    return numMatch ? numMatch[1] : null;
   }
 
   private extractCustomer(input: string): string | null {

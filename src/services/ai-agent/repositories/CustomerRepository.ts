@@ -8,7 +8,7 @@ export class CustomerRepository {
   }
 
   findByName(name: string): any | null {
-    const customers = this.customersData?.data?.data || [];
+    const customers = this.customersData?.data || [];
 
     return (
       customers.find((customer: any) =>
@@ -18,7 +18,7 @@ export class CustomerRepository {
   }
 
   findAllByName(name: string): any[] {
-    const customers = this.customersData?.data?.data || [];
+    const customers = this.customersData?.data || [];
 
     return customers.filter((customer: any) =>
       StringUtils.contains(customer.name || "", name),
@@ -26,7 +26,7 @@ export class CustomerRepository {
   }
 
   findByCpf(cpf: string): any | null {
-    const customers = this.customersData?.data?.data || [];
+    const customers = this.customersData?.data || [];
     const cleanCpf = cpf.replace(/\D/g, "");
 
     return (
@@ -38,6 +38,6 @@ export class CustomerRepository {
   }
 
   getAll(): any[] {
-    return this.customersData?.data?.data || [];
+    return this.customersData?.data || [];
   }
 }

@@ -38,10 +38,14 @@ export class AddPaymentParser implements CommandParser {
   }
 
   private extractApartment(input: string): string | null {
-    const match = input.match(
+    const aptMatch = input.match(
       /(?:apartamento|apto\.?|apt\.?|para\s+o\s+apartamento|para\s+o\s+apt|no\s+apartamento|no\s+apt)\s+(\d+|[a-z0-9]+)/i,
     );
-    return match ? match[1] : null;
+    if (aptMatch) return aptMatch[1];
+
+    // Buscar número isolado como fallback
+    const numMatch = input.match(/\b(\d+)\b/);
+    return numMatch ? numMatch[1] : null;
   }
 
   private extractAmount(input: string): number | null {

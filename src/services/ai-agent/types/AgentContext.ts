@@ -1,8 +1,9 @@
 export interface PendingCommand {
-  type: "create_reservation" | "create_reservation_cpf";
+  type: "create_reservation" | "create_reservation_cpf" | "create_reservation_amount" | "create_reservation_code";
   data: {
     apartmentName: string;
     customerName: string;
+    customerCode?: string;
     checkin?: string;
     checkout?: string;
     amount?: number;

@@ -7,7 +7,8 @@ import type { AgentContext } from "../types/AgentContext";
 import { CreateReservationCommand } from "../commands/CreateReservationCommand";
 
 export class CreateReservationParser implements CommandParser {
-  private readonly pattern = /^(criar|fazer|faça)\s+(uma\s+)?reserva/i;
+  private readonly pattern =
+  /^(criar|crie|fazer|faça|realizar|abrir|gerar)\s+(uma\s+)?reserva\b/i;
   private hooks: AgentHooks;
   private context: AgentContext;
 
@@ -17,7 +18,12 @@ export class CreateReservationParser implements CommandParser {
   }
 
   canHandle(input: string): boolean {
-    return this.pattern.test(input);
+    const text = input.toLowerCase();
+    return (
+        this.pattern.test(text) &&
+        text.includes("reserva") &&
+        !text.includes("confirmar")
+      );
   }
 
   parse(input: string): AgentCommand | null {
@@ -31,13 +37,12 @@ export class CreateReservationParser implements CommandParser {
     const amount = this.extractAmount(input);
     const checkin = this.extractDate(input);
     const checkout = this.extractCheckoutDate(input);
-    const time = this.extractTime(input);
 
     const params = {
       apartmentName: apartmentMatch,
       customerName: customerMatch,
       amount: amount || undefined,
-      checkin: this.formatCheckin(checkin, time),
+      checkin: this.formatCheckin(checkin),
       checkout: this.formatCheckout(checkout),
     };
 
@@ -56,40 +61,97 @@ export class CreateReservationParser implements CommandParser {
   }
 
   private extractApartment(input: string): string | null {
-    // Tentar diferentes padrões de extração
-    const aptMatch = input.match(
-      /(?:apartamento|apto\.?|apt\.?|no\s+apartamento|no\s+apt|para\s+o\s+apartamento|para\s+o\s+apt)\s+(\d+|[a-z0-9]+)/i,
-    );
-    if (aptMatch) return aptMatch[1];
+    const text = input
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
 
-    // Buscar número isolado como fallback
-    const numMatch = input.match(/\b(\d+)\b/);
-    return numMatch ? numMatch[1] : null;
+    const explicitMatch = text.match(
+      /(?:apartamento|apto|apt|quarto|room|no apartamento|no apto|para o apartamento|para o apto)\s+([a-z0-9]{1,5})/,
+    );
+
+    if (explicitMatch) {
+      return explicitMatch[1];
+    }
+
+    const contextualNumberMatch = text.match(
+      /\b(criar|fazer|faça|reserva|checkin|checkout)\b.*?\b(\d{1,4})\b/,
+    );
+
+    if (contextualNumberMatch) {
+      return contextualNumberMatch[2];
+    }
+
+    return null;
+  }
+
+  private extractRelativeDate(input: string): string | null {
+    const match = input.match(/daqui\s+a\s+(\d+)\s+dias?/i);
+    if (!match) return null;
+
+    const days = parseInt(match[1], 10);
+    const date = new Date();
+    date.setDate(date.getDate() + days);
+
+    const yyyy = date.getFullYear();
+    const mm = String(date.getMonth() + 1).padStart(2, "0");
+    const dd = String(date.getDate()).padStart(2, "0");
+
+    return `${yyyy}-${mm}-${dd}`;
   }
 
   private extractCustomer(input: string): string | null {
-    const cpfMatch = input.match(/cpf\s*(\d{3}\.?\d{3}\.?\d{3}-?\d{2})/i);
+    const text = input
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+
+    const cpfMatch = text.match(
+      /(?:cpf)\s*(\d{3}\.?\d{3}\.?\d{3}-?\d{2})/,
+    );
     if (cpfMatch) {
       return cpfMatch[1];
     }
 
-    const match = input.match(
-      /(?:para|hospede|hóspede)\s+([a-záéíóúãõâêôç\s]+?)(?:\s+na\s+data|\s+no|\s+apartamento|\s+apt|\s+valor|\s+cpf|\s+\d{1,2}:|$)/i,
+    const nameMatch = text.match(
+      /(?:para|hospede|hospede|cliente|pessoa)\s+([a-z\s]{3,})/,
     );
-    return match ? match[1].trim() : null;
+
+    if (!nameMatch) return null;
+
+    let name = nameMatch[1].trim();
+
+    name = name.replace(
+      /\b(apartamento|apto|apt|valor|diaria|reais|checkin|checkout|entrada|saida|cpf|hoje|amanha|data|dia)\b/g,
+      "",
+    );
+
+    name = name.replace(/\d+/g, "").trim();
+
+    return name.length >= 3 ? name : null;
   }
 
   private extractAmount(input: string): number | null {
+    const text = input
+      .toLowerCase()
+      .replace(",", ".")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+
     const patterns = [
-      /(?:valor|diaria|diária)\s+(?:de\s+)?(\d+(?:[.,]\d{1,2})?)/i,
-      /(?:R\$|r\$)\s*(\d+(?:[.,]\d{1,2})?)/i,
-      /(?:por|de)\s+(\d+)\s+(?:reais)/i,
+      /(?:valor|preco)\s*(?:de\s*)?(\d+(?:\.\d{1,2})?)/,
+
+      /(?:diaria)\s*(?:de\s*)?(\d+(?:\.\d{1,2})?)/,
+
+      /por\s*(\d+(?:\.\d{1,2})?)\s*(?:reais|real)/,
+
+      /r\$\s*(\d+(?:\.\d{1,2})?)/
     ];
 
     for (const pattern of patterns) {
-      const match = input.match(pattern);
+      const match = text.match(pattern);
       if (match) {
-        return parseFloat(match[1].replace(",", "."));
+        return Number(match[1]);
       }
     }
 
@@ -97,55 +159,77 @@ export class CreateReservationParser implements CommandParser {
   }
 
   private extractDate(input: string): string | null {
-    const dateMatch = input.match(
-      /(?:na\s+data\s+de|para|dia|de)\s+(\d{1,2})\s+de\s+(janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)/i,
+    const relative = this.extractRelativeDate(input);
+    if (relative) return relative;
+
+    const match = input.match(
+      /(?:dia|data|de|para)\s+(\d{1,2})(?:\s*de\s*|\s*\/\s*)(\d{1,2}|janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)/i,
     );
-    if (dateMatch) {
-      const day = dateMatch[1].padStart(2, "0");
-      const month = this.getMonthNumber(dateMatch[2]);
-      const year = new Date().getFullYear();
-      return `${year}-${month}-${day}`;
-    }
-    const shortDateMatch = input.match(
-      /(?:dia|data|de)\s+(\d{1,2})\/(\d{1,2})/i,
-    );
-    if (shortDateMatch) {
-      const day = shortDateMatch[1].padStart(2, "0");
-      const month = shortDateMatch[2].padStart(2, "0");
-      const year = new Date().getFullYear();
-      return `${year}-${month}-${day}`;
-    }
-    return null;
+
+    if (!match) return null;
+
+    const day = match[1].padStart(2, "0");
+    const rawMonth = match[2];
+
+    const month =
+      /^\d{1,2}$/.test(rawMonth)
+        ? rawMonth.padStart(2, "0")
+        : this.getMonthNumber(rawMonth);
+
+    const year = new Date().getFullYear();
+
+    return `${year}-${month}-${day}`;
   }
 
   private extractCheckoutDate(input: string): string | null {
-    const dateMatch = input.match(
-      /(?:até|ate|saída|saida)\s+(\d{1,2})\s+de\s+(janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)/i,
+    const text = input.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+    const today = new Date();
+
+    if (/\b(hoje)\b/.test(text)) {
+      return this.formatDate(today);
+    }
+
+    if (/\b(amanha)\b/.test(text)) {
+      const d = new Date(today);
+      d.setDate(d.getDate() + 1);
+      return this.formatDate(d);
+    }
+
+    const relativeMatch = text.match(/(?:daqui a|em)\s+(\d+)\s+dias?/);
+    if (relativeMatch) {
+      const days = Number(relativeMatch[1]);
+      const d = new Date(today);
+      d.setDate(d.getDate() + days);
+      return this.formatDate(d);
+    }
+
+    const explicitMatch = text.match(
+      /(?:ate|saida|checkout|check-out)\s+(\d{1,2})(?:\s*de\s*|\s*\/\s*)(\d{1,2}|janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)/,
     );
-    if (dateMatch) {
-      const day = dateMatch[1].padStart(2, "0");
-      const month = this.getMonthNumber(dateMatch[2]);
-      const year = new Date().getFullYear();
+
+    if (explicitMatch) {
+      const day = explicitMatch[1].padStart(2, "0");
+      const rawMonth = explicitMatch[2];
+
+      const month =
+        /^\d{1,2}$/.test(rawMonth)
+          ? rawMonth.padStart(2, "0")
+          : this.getMonthNumber(rawMonth);
+
+      const year = today.getFullYear();
+
       return `${year}-${month}-${day}`;
     }
-    const shortDateMatch = input.match(/(?:até|ate)\s+(\d{1,2})\/(\d{1,2})/i);
-    if (shortDateMatch) {
-      const day = shortDateMatch[1].padStart(2, "0");
-      const month = shortDateMatch[2].padStart(2, "0");
-      const year = new Date().getFullYear();
-      return `${year}-${month}-${day}`;
-    }
+
     return null;
   }
 
-  private extractTime(input: string): string | null {
-    const timeMatch = input.match(/(\d{1,2}):(\d{2})/i);
-    if (timeMatch) {
-      const hour = timeMatch[1].padStart(2, "0");
-      const minute = timeMatch[2];
-      return `${hour}:${minute}`;
-    }
-    return null;
+  private formatDate(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
   }
 
   private getMonthNumber(monthName: string): string {
@@ -168,12 +252,8 @@ export class CreateReservationParser implements CommandParser {
 
   private formatCheckin(
     date: string | null,
-    time: string | null,
   ): string | undefined {
     if (!date) return undefined;
-    if (time) {
-      return `${date}T${time}:00`;
-    }
     return `${date}T14:00:00`;
   }
 

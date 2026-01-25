@@ -9,6 +9,7 @@ import { formatValueToBRL } from "@/lib/utils";
 import { Button } from "../ui/button";
 import { AlertDialogCashbox } from "@/shared/components/AlertDialogCashbox";
 import { closeCashbox } from "@/http/cashbox/closeCashbox";
+import { RefreshButton } from "../RefreshButton";
 
 interface NavbarProps {
   sidebarToggle: boolean;
@@ -50,6 +51,7 @@ export function Navbar({ sidebarToggle, setSidebarToggle }: NavbarProps) {
           />
         </div>
         <div className="flex items-center gap-x-5">
+          <RefreshButton/>
           <div className="text-white">
             {cashbox ? (
               <div className="flex items-center gap-2">

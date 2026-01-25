@@ -30,7 +30,7 @@ export class ValueResponseParser implements CommandParser {
 
     if (!pending) return null;
 
-    if (pending.type === "create_reservation") {
+    if (pending.type === "create_reservation_amount") {
       this.context.clearPendingCommand();
       return new CreateReservationCommand(
         {

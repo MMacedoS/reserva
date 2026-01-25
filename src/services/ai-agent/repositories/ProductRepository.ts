@@ -8,7 +8,7 @@ export class ProductRepository {
   }
 
   findByName(name: string): any | null {
-    const products = this.productsData?.data?.products || [];
+    const products = this.productsData?.data?.data?.products || [];
 
     console.log("Finding product by name:", name);
     console.log(products);

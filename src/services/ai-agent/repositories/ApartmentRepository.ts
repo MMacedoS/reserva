@@ -8,7 +8,9 @@ export class ApartmentRepository {
   }
 
   findByName(name: string): any | null {
-    const apartments = this.apartmentsData?.data || [];
+    const apartments = this.apartmentsData?.data?.data || [];
+
+    console.log(apartments) 
 
     return (
       apartments.find((apt: any) => {

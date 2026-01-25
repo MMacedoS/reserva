@@ -36,10 +36,11 @@ export class CreateReservationCommand implements AgentCommand {
     if (this.hasMultipleCustomers()) {
       if (this.context) {
         this.context.setPendingCommand({
-          type: "create_reservation_cpf",
+          type: "create_reservation_code",
           data: {
             apartmentName: this.params.apartmentName,
             customerName: this.params.customerName,
+            customerCode: this.params.customerCode,
             checkin: this.params.checkin,
             checkout: this.params.checkout,
             amount: this.params.amount,
@@ -50,6 +51,7 @@ export class CreateReservationCommand implements AgentCommand {
     }
 
     const customer = this.findCustomer();
+
     if (!customer) {
       return this.customerNotFoundMessage();
     }
@@ -57,13 +59,35 @@ export class CreateReservationCommand implements AgentCommand {
     if (this.params.amount === undefined || this.params.amount <= 0) {
       return this.askForAmountMessage(apartment, customer);
     }
-
+    
+    this.normalizeDates();
     const dateValidation = this.validateDates();
     if (!dateValidation.valid) {
       return dateValidation.message;
     }
 
     return this.createReservation(apartment, customer);
+  }
+
+  private normalizeDates() {  
+    const checkinDate: Date = this.params.checkin
+      ? new Date(this.params.checkin)
+      : DateUtils.getDefaultCheckinDate();
+
+    let checkoutDate: Date = this.params.checkout
+      ? new Date(this.params.checkout)
+      : DateUtils.getDefaultCheckoutDate();
+
+    checkinDate.setHours(14, 0, 0, 0);
+    checkoutDate.setHours(12, 0, 0, 0);
+
+    if (!this.params.checkout || checkoutDate <= checkinDate) {
+      checkoutDate = DateUtils.addDays(checkinDate, 1);
+      checkoutDate.setHours(12, 0, 0, 0);
+    }
+
+    this.params.checkin = DateUtils.toLocalISOString(checkinDate);
+    this.params.checkout = DateUtils.toLocalISOString(checkoutDate);
   }
 
   private validateDates(): { valid: boolean; message: string } {
@@ -113,24 +137,23 @@ A estadia mínima é de 12 horas.
   }
 
   private findCustomer(): any | null {
-    const cpfPattern = /^\d{3}\.?\d{3}\.?\d{3}-?\d{2}$/;
-    if (cpfPattern.test(this.params.customerName)) {
-      return this.customerRepo.findByCpf(this.params.customerName);
+    if (/^\d+$/.test(this.params.customerName) || this.params.customerCode) {
+      return this.findCustomerByCode();
     }
 
-    const allCustomers = this.customerRepo.findAllByName(
-      this.params.customerName,
+    return this.customerRepo.findByName(this.params.customerName);
+  }
+
+  private findCustomerByCode(): any | null {
+    const allCustomers = this.customerRepo.findByCode(
+      this.params.customerCode || this.params.customerName,
     );
 
-    if (allCustomers.length === 0) {
+    if (!allCustomers) {
       return null;
     }
 
-    if (allCustomers.length === 1) {
-      return allCustomers[0];
-    }
-
-    return null;
+    return allCustomers;
   }
 
   private hasMultipleCustomers(): boolean {
@@ -142,7 +165,6 @@ A estadia mínima é de 12 horas.
 
   private getMultipleCustomersMessage(): string {
     const customers = this.customerRepo.findAllByName(this.params.customerName);
-
     let message = `⚠️ Encontrei ${customers.length} hóspedes:\n\n`;
 
     customers.forEach((customer: any, index: number) => {
@@ -153,11 +175,13 @@ A estadia mínima é de 12 horas.
       if (customer.phone) {
         message += `   Tel: ${customer.phone}\n`;
       }
-      message += `\n`;
+
+      message += `   Codigo: ${customer.code}\n\n`;
     });
 
-    message += "📝 Digite o CPF ou nome completo do hóspede desejado.\n";
-    message += "💡 Ou cadastre um novo hóspede.";
+    message += "📝 Digite o CÓDIGO do hóspede desejado.\n";
+    message += "💡 Exemplo: criar reserva apartamento X para codigo 123";
+
     return message;
   }
 
@@ -178,10 +202,10 @@ A estadia mínima é de 12 horas.
         apartment.id,
         customer.id,
       );
-      await this.hooks.saveReservation.mutateAsync(reservationData);
-      return this.successMessage(apartment, customer);
+       const result = await this.hooks.saveReservation.mutateAsync(reservationData);
+      return this.successMessage(apartment, customer, result);
     } catch (error: any) {
-      return this.errorMessage(this.getErrorMessage(error));
+      return this.errorMessage(error.message);
     }
   }
 
@@ -192,7 +216,7 @@ A estadia mínima é de 12 horas.
       check_in: this.params.checkin || DateUtils.getDefaultCheckin(),
       check_out: this.params.checkout || DateUtils.getDefaultCheckout(),
       guests: 1,
-      status: "Confirmada",
+      status: "Reservada",
       type: "diaria",
     };
 
@@ -212,28 +236,42 @@ A estadia mínima é de 12 horas.
   }
 
   private askForAmountMessage(apartment: any, customer: any): string {
+    if (this.context) {
+        this.context.setPendingCommand({
+          type: "create_reservation_amount",
+          data: {            
+            apartmentName: apartment.name,
+            customerName: customer.name,
+            customerCode: customer.code,
+            checkin: this.params.checkin || DateUtils.getDefaultCheckin(),
+            checkout: this.params.checkout || DateUtils.getDefaultCheckout(),
+          },
+        });
+      }
+
     return `💡 Por favor, informe o valor da diária para criar a reserva:
 
-📋 Dados da reserva:
-📍 Apartamento: ${apartment.name}
-👤 Hóspede: ${customer.name}
-📅 Check-in: ${this.params.checkin || DateUtils.getDefaultCheckin()}
-📅 Check-out: ${this.params.checkout || DateUtils.getDefaultCheckout()}
+    📋 Dados da reserva:
+    📍 Apartamento: ${apartment.name}
+    👤 Hóspede: ${customer.name}
+    📅 Check-in: ${this.params.checkin || DateUtils.getDefaultCheckin()}
+    📅 Check-out: ${this.params.checkout || DateUtils.getDefaultCheckout()}
 
-💬 Exemplo: "criar reserva apartamento ${apartment.name} para ${customer.name} valor 150"`;
+    💬 Exemplo: "criar reserva apartamento ${apartment.name} para ${customer.name} valor 150"`;
   }
 
-  private successMessage(apartment: any, customer: any): string {
+  private successMessage(apartment: any, customer: any, result: any): string {
     const checkin = this.params.checkin || DateUtils.getDefaultCheckin();
     const checkout = this.params.checkout || DateUtils.getDefaultCheckout();
     const amount = this.params.amount || 0;
 
     let message = `✅ Reserva criada com sucesso!
-━━━━━━━━━━━━━━━━━━━━━━━━━━
-📍 Apartamento: ${apartment.name}
-👤 Hóspede: ${customer.name}
-📅 Check-in: ${checkin}
-📅 Check-out: ${checkout}`;
+      ━━━━━━━━━━━━━━━━━━━━━━━━━━
+      📍 Codigo: ${result.data.reservation.code}
+      📍 Apartamento: ${apartment.name}
+      👤 Hóspede: ${customer.name}
+      📅 Check-in: ${checkin}
+      📅 Check-out: ${checkout}`;
 
     if (amount > 0) {
       message += `\n💰 Valor da Diária: R$ ${amount.toFixed(2)}`;
@@ -244,21 +282,5 @@ A estadia mínima é de 12 horas.
 
   private errorMessage(error: string): string {
     return `❌ Erro ao criar reserva: ${error}`;
-  }
-
-  private getErrorMessage(error: any): string {
-    if (typeof error === "string") {
-      return error;
-    }
-    if (error?.message && typeof error.message === "string") {
-      return error.message;
-    }
-    if (error?.response?.data?.message) {
-      return error.response.data.message;
-    }
-    if (error?.response?.data) {
-      return JSON.stringify(error.response.data);
-    }
-    return "Erro desconhecido ao criar reserva";
   }
 }

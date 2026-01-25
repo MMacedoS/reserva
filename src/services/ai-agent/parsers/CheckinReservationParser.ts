@@ -27,24 +27,31 @@ export class CheckinReservationParser implements CommandParser {
 
     return new CheckinReservationCommand(
       {
-        apartmentName: apartmentMatch,
+        value: apartmentMatch[1],
+        key: apartmentMatch[0],
       },
       this.hooks,
     );
   }
 
-  private extractApartment(input: string): string | null {
-    const aptMatch = input.match(
-      /(?:apartamento|apto\.?|apt\.?|do\s+apartamento|do\s+apt)\s+(\d+|[a-z0-9]+)/i,
-    );
-    if (aptMatch) return aptMatch[1];
+  private extractApartment(input: string): Array<string> | null {
+    const text = input
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim();
 
-    const reservaMatch = input.match(
-      /(?:reserva|da\s+reserva)\s+(\d+|[a-z0-9]+)/i,
+    const apartmentMatch = text.match(
+      /\b(?:apartamento|apto|apt)\s*(?:numero|nº|n)?\s*(\d{1,4}|[a-z0-9]+)\b/i
     );
-    if (reservaMatch) return reservaMatch[1];
+    if (apartmentMatch) return ["apartmentName" , apartmentMatch[1]];
 
-    const numMatch = input.match(/\b(\d+)\b/);
-    return numMatch ? numMatch[1] : null;
+    const reservaMatch = text.match(
+      /\breserva\s+(?:do|da)?\s*(?:apartamento|apto|apt)?\s*(\d{1,4}|[a-z0-9]+)\b/i
+    );
+    if (reservaMatch) return ["reserveCode", reservaMatch[1]];
+
+    return null;
   }
+
 }

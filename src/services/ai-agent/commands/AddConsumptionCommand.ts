@@ -108,11 +108,11 @@ export class AddConsumptionCommand implements AgentCommand {
 
     if (similarProducts.length === 1) {
       return `❌ Produto "${this.params.productName}" não encontrado.
-━━━━━━━━━━━━━━━━━━━━━━━━━━
-💡 Você quis dizer:
-• ${similarProducts[0].name} - ${StringUtils.formatCurrency(similarProducts[0].price || 0)}
+        ━━━━━━━━━━━━━━━━━━━━━━━━━━
+        💡 Você quis dizer:
+        • ${similarProducts[0].name} - ${StringUtils.formatCurrency(similarProducts[0].price || 0)}
 
-Use o nome completo: "adicionar ${this.params.quantity} ${similarProducts[0].name} apartamento ${this.params.apartmentName}"`;
+        Use o nome completo: "adicionar ${this.params.quantity} ${similarProducts[0].name} apartamento ${this.params.apartmentName}"`;
     }
 
     const suggestions = similarProducts
@@ -122,22 +122,22 @@ Use o nome completo: "adicionar ${this.params.quantity} ${similarProducts[0].nam
       .join("\n");
 
     return `❌ "${this.params.productName}" não é específico o suficiente.
-━━━━━━━━━━━━━━━━━━━━━━━━━━
-💡 Produtos disponíveis:
-${suggestions}
+      ━━━━━━━━━━━━━━━━━━━━━━━━━━
+      💡 Produtos disponíveis:
+      ${suggestions}
 
-Use o nome completo ou mais específico.`;
+      Use o nome completo ou mais específico.`;
   }
 
   private successMessage(apartment: any, product: any): string {
     const total = this.params.quantity * (product.price || 0);
 
     return `✅ Consumo adicionado com sucesso!
-━━━━━━━━━━━━━━━━━━━━━━━━━━
-🏠 Apartamento: ${apartment.name}
-🛒 Produto: ${product.name}
-📦 Quantidade: ${this.params.quantity}
-💰 Total: ${StringUtils.formatCurrency(total)}`;
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━
+    🏠 Apartamento: ${apartment.name}
+    🛒 Produto: ${product.name}
+    📦 Quantidade: ${this.params.quantity}
+    💰 Total: ${StringUtils.formatCurrency(total)}`;
   }
 
   private errorMessage(error: string): string {

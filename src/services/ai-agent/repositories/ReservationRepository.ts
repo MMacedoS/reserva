@@ -28,6 +28,19 @@ export class ReservationRepository {
     );
   }
 
+  findByIdWithStatus(reservationId: string): any | null {
+    const reservations = this.reservationsData?.data?.data || [];
+
+    return (
+      reservations.find(
+        (reservation: any) =>
+          reservation.code == reservationId &&
+          (reservation.situation === "Hospedada" ||
+            reservation.situation === "Confirmada"),
+      ) || null
+    );
+  }
+
   getAll(): any[] {
     return this.reservationsData?.data?.data || [];
   }

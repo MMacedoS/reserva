@@ -106,7 +106,8 @@ export interface ConfirmReservationParams {
 }
 
 export interface AddPaymentParams {
-  apartmentName: string;
+  key?: string;
+  value?: string;
   amount: number;
   method: string;
 }

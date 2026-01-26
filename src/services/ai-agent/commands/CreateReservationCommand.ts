@@ -105,12 +105,12 @@ export class CreateReservationCommand implements AgentCommand {
         valid: false,
         message: `❌ Data inválida!
 
-A data de check-out deve ser posterior à data de check-in.
+        A data de check-out deve ser posterior à data de check-in.
 
-📅 Check-in: ${checkinDate.toLocaleString("pt-BR")}
-📅 Check-out: ${checkoutDate.toLocaleString("pt-BR")}
+        📅 Check-in: ${checkinDate.toLocaleString("pt-BR")}
+        📅 Check-out: ${checkoutDate.toLocaleString("pt-BR")}
 
-💡 Corrija as datas e tente novamente.`,
+        💡 Corrija as datas e tente novamente.`,
       };
     }
 
@@ -119,13 +119,12 @@ A data de check-out deve ser posterior à data de check-in.
         valid: false,
         message: `❌ Período muito curto!
 
-A estadia mínima é de 12 horas.
+        A estadia mínima é de 12 horas.
 
-📅 Check-in: ${checkinDate.toLocaleString("pt-BR")}
-📅 Check-out: ${checkoutDate.toLocaleString("pt-BR")}
-⏱️ Duração: ${Math.round(diffInHours)} horas
-
-💡 Ajuste as datas para um período de no mínimo 12 horas.`,
+        📅 Check-in: ${checkinDate.toLocaleString("pt-BR")}
+        📅 Check-out: ${checkoutDate.toLocaleString("pt-BR")}
+        ⏱️ Duração: ${Math.round(diffInHours)} horas
+        💡 Ajuste as datas para um período de no mínimo 12 horas.`,
       };
     }
 
@@ -157,6 +156,9 @@ A estadia mínima é de 12 horas.
   }
 
   private hasMultipleCustomers(): boolean {
+    if(!/^\d+$/.test(this.params.customerName) && !this.params.customerCode) {
+      return false;
+    }
     const allCustomers = this.customerRepo.findAllByName(
       this.params.customerName,
     );

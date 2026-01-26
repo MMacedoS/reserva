@@ -30,8 +30,13 @@ export function useConfirmReservation() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["reservations"] });
+      queryClient.invalidateQueries({ queryKey: ["accommodations"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-checkout-today"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard-checkin-today"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard-guests"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-daily-revenue"] });
+      queryClient.invalidateQueries({ queryKey: ["apartments", 1] });
+      queryClient.invalidateQueries({ queryKey: ["reservations", "available"] });
       showAutoDismissAlert({
         message: "Reserva confirmada com sucesso!",
         duration: 2000,

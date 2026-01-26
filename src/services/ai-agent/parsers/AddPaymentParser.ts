@@ -7,7 +7,7 @@ import { AddPaymentCommand } from "../commands/AddPaymentCommand";
 
 export class AddPaymentParser implements CommandParser {
   private readonly pattern =
-    /^(adicionar|add|adicione)\s+(pagamento|um\s+pagamento)/i;
+  /^(adicionar|add|adicione)\s+(pagamento|um\s+pagamento)\b/i;
   private hooks: AgentHooks;
 
   constructor(hooks: AgentHooks, _context?: any) {
@@ -29,7 +29,8 @@ export class AddPaymentParser implements CommandParser {
 
     return new AddPaymentCommand(
       {
-        apartmentName: apartmentMatch,
+        key: apartmentMatch[0],
+        value: apartmentMatch[1],
         amount,
         method: method || "dinheiro",
       },
@@ -37,15 +38,24 @@ export class AddPaymentParser implements CommandParser {
     );
   }
 
-  private extractApartment(input: string): string | null {
-    const aptMatch = input.match(
-      /(?:apartamento|apto\.?|apt\.?|para\s+o\s+apartamento|para\s+o\s+apt|no\s+apartamento|no\s+apt)\s+(\d+|[a-z0-9]+)/i,
-    );
-    if (aptMatch) return aptMatch[1];
+  private extractApartment(input: string): Array<string> | null {
+    const text = input
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim();
 
-    // Buscar número isolado como fallback
-    const numMatch = input.match(/\b(\d+)\b/);
-    return numMatch ? numMatch[1] : null;
+    const apartmentMatch = text.match(
+      /\b(?:apartamento|apto|apt)\s*(?:numero|nº|n)?\s*(\d{1,4}|[a-z0-9]+)\b/i
+    );
+    if (apartmentMatch) return ["apartmentName" , apartmentMatch[1]];
+
+    const reservaMatch = text.match(
+      /\breserva\s+(?:do|da)?\s*(?:apartamento|apto|apt)?\s*(\d{1,4}|[a-z0-9]+)\b/i
+    );
+    if (reservaMatch) return ["reserveCode", reservaMatch[1]];
+
+    return null;
   }
 
   private extractAmount(input: string): number | null {

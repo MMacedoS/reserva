@@ -7,7 +7,7 @@ import { AddConsumptionCommand } from "../commands/AddConsumptionCommand";
 
 export class AddConsumptionParser implements CommandParser {
   private readonly pattern =
-  /^(adicionar|add|adicione)\s+/i;
+  /^(adicionar|add|adicione)\s+(?!pagamento\b|um\s+pagamento\b)/i;
 
   private hooks: AgentHooks;
 

@@ -14,7 +14,7 @@ export function useAvailableApartments({
   const { fetchWithAuth } = useApi();
 
   return useQuery<any[]>({
-    queryKey: ["reservations", "available"],
+    queryKey: ["reservations", "available", check_in, check_out],
     enabled: !!check_in && !!check_out,
     queryFn: async () => {
       const response = await fetchWithAuth(

@@ -1,6 +1,6 @@
 export const environment = {
   production: true,
-  apiUrl: "https://api.pousadarecantodospassaros.tur.br",
+  apiUrl: "https://api.encantodasaguasquentes.com.br",
   apiVersion: "api/v1",
   appVersion: "1.1.2",
   currentYear: "2026",

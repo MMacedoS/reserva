@@ -1,9 +1,9 @@
 export const environment = {
   production: true,
-  apiUrl: "https://api.pousadarecantodospassaros.tur.br",
+  apiUrl: "https://casablanca.htmlempauta.com.br",
   apiVersion: "api/v1",
   appVersion: "1.1.1",
-  currentYear: "2025",
+  currentYear: "2026",
 };
 // export const environment = {
 //   production: false,

@@ -7,7 +7,7 @@ export function getApartments(page = 1, limit = 10) {
 
   const { fetchWithAuth } = useApi();
   return useQuery({
-    queryKey: ["apartments", page],
+    queryKey: ["apartments", page, limit],
     queryFn: async () => {
       const response = await fetchWithAuth(
         `${environment.apiUrl}/${environment.apiVersion}/apartments?${attr}`,

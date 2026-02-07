@@ -25,7 +25,7 @@ export function getCustomers({
     data: Customer[];
     pagination: { current_page: number; last_page: number; total: number };
   }>({
-    queryKey: ["customers"],
+    queryKey: ["customers", page, limit, searchQuery],
     queryFn: async () => {
       const response = await fetchWithAuth(
         `${environment.apiUrl}/${

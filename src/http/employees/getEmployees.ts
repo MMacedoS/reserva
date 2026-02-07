@@ -8,7 +8,7 @@ export function getEmployees(page = 1, limit = 10) {
   const attr = `page=${page < 1 ? 1 : page}&limit=${limit}`;
 
   return useQuery({
-    queryKey: ["employees", page],
+    queryKey: ["employees", page, limit],
     queryFn: async () => {
       const response = await fetchWithAuth(
         `${environment.apiUrl}/${environment.apiVersion}/employees?${attr}`,

@@ -49,7 +49,16 @@ export function useReservationAgent() {
     },
   };
 
-  const agent = useMemo(() => new ReservationAgent(hooks), []);
+  const agent = useMemo(
+    () => new ReservationAgent(hooks),
+    [
+      apartmentsQuery.data,
+      customersQuery.data,
+      productsQuery.data,
+      reservationsQuery.data,
+      cashboxData.cashbox,
+    ]
+  );
 
   const processCommand = async (command: string): Promise<string> => {
     setLoading(true);

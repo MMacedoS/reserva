@@ -3,7 +3,15 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter} from "react-router-dom";
 import { AppRoutes } from "./routers/Routes";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 1000 * 30,
+      refetchOnWindowFocus: true,
+      retry: 1,
+    },
+  },
+});
 
 export function App() {
   return (

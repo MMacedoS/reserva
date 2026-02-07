@@ -91,6 +91,11 @@ const Map = () => {
     setFormOpen(true);
   };
 
+  const handleFormSuccess = () => {
+    setFormOpen(false);
+    setSelectedReservation(null);
+  };
+
   const handleConfirm = async () => {
     if (!selectedReservation) return;
     await confirmReservation(selectedReservation.id);
@@ -429,6 +434,7 @@ const Map = () => {
       <ReservationFormDialog
         open={formOpen}
         reservation={selectedReservation}
+        onSuccess={handleFormSuccess}
         onClose={() => {
           setFormOpen(false);
           setSelectedReservation(null);

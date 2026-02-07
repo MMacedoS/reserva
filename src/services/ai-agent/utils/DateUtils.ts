@@ -1,36 +1,53 @@
 export class DateUtils {
-  static formatLocalDateTime(date: Date): string {
-    const pad = (n: number) => String(n).padStart(2, "0");
-    const y = date.getFullYear();
-    const m = pad(date.getMonth() + 1);
-    const d = pad(date.getDate());
-    const hh = pad(date.getHours());
-    const mm = pad(date.getMinutes());
-    return `${y}-${m}-${d}T${hh}:${mm}`;
+  private static pad(n: number) {
+    return String(n).padStart(2, "0");
   }
 
-  static formatLocalDateTimeAt(date: Date, hours = 12, minutes = 0): string {
+  /** Formata SEM UTC, sempre horário local */
+  static toLocalISOString(date: Date): string {
+    const y = date.getFullYear();
+    const m = this.pad(date.getMonth() + 1);
+    const d = this.pad(date.getDate());
+    const hh = this.pad(date.getHours());
+    const mm = this.pad(date.getMinutes());
+    return `${y}-${m}-${d}T${hh}:${mm}:00`;
+  }
+
+  static atTime(date: Date, hours: number, minutes = 0): Date {
     const d = new Date(date);
     d.setHours(hours, minutes, 0, 0);
-    return this.formatLocalDateTime(d);
+    return d;
   }
 
   static addDays(date: Date, days: number): Date {
-    const result = new Date(date);
-    result.setDate(result.getDate() + days);
-    return result;
+    const d = new Date(date);
+    d.setDate(d.getDate() + days);
+    return d;
   }
 
+  /** Check-in padrão: hoje às 14h */
+  static getDefaultCheckinDate(): Date {
+    return this.atTime(new Date(), 14, 0);
+  }
+
+  /** Checkout padrão: amanhã às 12h */
+  static getDefaultCheckoutDate(): Date {
+    return this.atTime(this.addDays(new Date(), 1), 12, 0);
+  }
+
+  /** Helpers para string (apenas se precisar) */
   static getDefaultCheckin(): string {
-    return this.formatLocalDateTimeAt(new Date(), 14, 0);
+    return this.toLocalISOString(this.getDefaultCheckinDate());
   }
 
   static getDefaultCheckout(): string {
-    const tomorrow = this.addDays(new Date(), 1);
-    return this.formatLocalDateTimeAt(tomorrow, 12, 0);
+    return this.toLocalISOString(this.getDefaultCheckoutDate());
   }
 
   static getTodayDate(): string {
-    return new Date().toISOString().split("T")[0];
+    const d = new Date();
+    return `${d.getFullYear()}-${this.pad(d.getMonth() + 1)}-${this.pad(
+      d.getDate(),
+    )}`;
   }
 }

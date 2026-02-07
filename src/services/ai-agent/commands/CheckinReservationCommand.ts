@@ -20,14 +20,17 @@ export class CheckinReservationCommand implements AgentCommand {
   }
 
   async execute(): Promise<string> {
-    const reservationById = this.reservationRepo.findById(
-      this.params.apartmentName,
-    );
-    if (reservationById) {
-      return this.validateAndPerformCheckin(reservationById);
+    console.log(this.params)
+    if (this.params.key === "reserveCode") {
+      const reservationById = this.reservationRepo.findById(
+        this.params?.value || "",
+      );
+      if (reservationById) {
+        return this.validateAndPerformCheckin(reservationById);
+      }
     }
 
-    const apartment = this.apartmentRepo.findByName(this.params.apartmentName);
+    const apartment = this.apartmentRepo.findByName(this.params?.value || "");
     if (!apartment) {
       return this.apartmentNotFoundMessage();
     }
@@ -43,24 +46,59 @@ export class CheckinReservationCommand implements AgentCommand {
   }
 
   private async validateAndPerformCheckin(reservation: any): Promise<string> {
-    if (!this.isCheckinDateValid(reservation)) {
+    const validation = this.validateCheckinDate(reservation);
+    if (!validation.valid) {
       return this.invalidCheckinDateMessage(reservation);
     }
 
     return this.performCheckin(reservation);
   }
 
-  private isCheckinDateValid(reservation: any): boolean {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+  private validateCheckinDate(reservation: any): { valid: boolean; message?: string } {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
 
-    const checkinDate = new Date(reservation.check_in);
-    checkinDate.setHours(0, 0, 0, 0);
+      const checkinDate = new Date(reservation.check_in || reservation.checkin);
+      checkinDate.setHours(0, 0, 0, 0);
 
-    const checkoutDate = new Date(reservation.check_out);
-    checkoutDate.setHours(0, 0, 0, 0);
+      if (isNaN(checkinDate.getTime())) {
+        return { valid: false, message: "❌ Data de check-in inválida na reserva." };
+      }
 
-    return today >= checkinDate && today <= checkoutDate;
+      if (checkinDate.getTime() !== today.getTime()) {
+        return {
+          valid: false,
+          message: ` Check-in permitido somente na data da reserva (${checkinDate.toLocaleDateString(
+            "pt-BR"
+          )}).`,
+        };
+      }
+
+    return { valid: true };
+  }
+
+  private invalidCheckinDateMessage(reservation: any): string {
+    const apartmentName = reservation.apartment?.name || "N/A";
+    const customerName = reservation.customer?.name || "N/A";
+    const checkinDate = this.formatDateSafe(reservation.check_in || reservation.checkin);
+    const checkoutDate = this.formatDateSafe(reservation.check_out || reservation.checkout);
+    const today = new Date().toLocaleDateString("pt-BR");
+
+    return `❌ Check-in não permitido!
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━
+    📍 Apartamento: ${apartmentName}
+    👤 Hóspede: ${customerName}
+    📅 Data do Check-in: ${checkinDate}
+    📅 Data do Check-out: ${checkoutDate}
+    📅 Data Atual: ${today}
+
+    ⚠️ O check-in só pode ser realizado na data da reserva.`;
+  }
+
+  private formatDateSafe(dateValue: any): string {
+    if (!dateValue) return "N/A";
+    const date = new Date(dateValue);
+    return isNaN(date.getTime()) ? "N/A" : date.toLocaleDateString("pt-BR");
   }
 
   private async performCheckin(reservation: any): Promise<string> {
@@ -73,45 +111,26 @@ export class CheckinReservationCommand implements AgentCommand {
   }
 
   private apartmentNotFoundMessage(): string {
-    return `❌ Apartamento "${this.params.apartmentName}" não encontrado`;
+    return `❌ Apartamento "${this.params.value}" não encontrado`;
   }
 
   private noActiveReservationMessage(apartmentName: string): string {
     return `❌ Nenhuma reserva ativa encontrada para o apartamento ${apartmentName}`;
   }
 
-  private invalidCheckinDateMessage(reservation: any): string {
-    const checkinDate = new Date(reservation.check_in).toLocaleDateString(
-      "pt-BR",
-    );
-    const checkoutDate = new Date(reservation.check_out).toLocaleDateString(
-      "pt-BR",
-    );
-    const today = new Date().toLocaleDateString("pt-BR");
-    const apartmentName = reservation.apartment?.name || "N/A";
-
-    return `❌ Check-in não permitido!
-━━━━━━━━━━━━━━━━━━━━━━━━━━
-📍 Apartamento: ${apartmentName}
-📅 Data do Check-in: ${checkinDate}
-📅 Data do Check-out: ${checkoutDate}
-📅 Data Atual: ${today}
-
-⚠️ O check-in só pode ser realizado no dia da reserva ou durante o período de hospedagem.`;
-  }
-
   private successMessage(reservation: any): string {
     const apartmentName = reservation.apartment?.name || "N/A";
     const customerName = reservation.customer?.name || "N/A";
 
-    return `✅ Check-in realizado com sucesso!
-━━━━━━━━━━━━━━━━━━━━━━━━━━
-📍 Apartamento: ${apartmentName}
-👤 Hóspede: ${customerName}
-✨ Status: Hospedada`;
+    return `Check-in realizado com sucesso!
+      ━━━━━━━━━━━━━━━━━━━━━━━━━━
+      📍 Apartamento: ${apartmentName}
+      👤 Hóspede: ${customerName}
+      ✨ Status: Hospedada`;
   }
 
   private errorMessage(error: string): string {
-    return `❌ Erro ao fazer check-in: ${error}`;
+  return `❌ Erro ao fazer check-in: ${error}`;
   }
+
 }

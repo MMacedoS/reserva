@@ -22,8 +22,8 @@ export class CommandFactory {
   constructor(hooks: AgentHooks, context: AgentContext) {
     this.parsers = [
       new CpfResponseParser(hooks, context),
-      new CustomerNameResponseParser(hooks, context),
       new ValueResponseParser(hooks, context),
+      new CustomerNameResponseParser(hooks, context),
       new CreateReservationParser(hooks, context),
       new AddConsumptionParser(hooks),
       new CreateCustomerParser(hooks),

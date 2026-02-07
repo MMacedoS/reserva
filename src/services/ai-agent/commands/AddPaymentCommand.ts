@@ -21,7 +21,24 @@ export class AddPaymentCommand implements AgentCommand {
   }
 
   async execute(): Promise<string> {
-    const apartment = this.apartmentRepo.findByName(this.params.apartmentName);
+
+    if (this.params.key === "reserveCode" && this.params.value) {
+      const reservationById = this.reservationRepo.findByIdWithStatus(
+        this.params.value,
+      );
+
+      if (!reservationById) {
+        return this.noActiveReservationMessage(this.params.value);
+      }
+
+      if (!this.hooks.cashbox.cashbox || !this.hooks.cashbox.isCashboxOpen) {
+        return this.noCashboxMessage();
+      }
+
+      return this.addPayment(reservationById, reservationById.apartment);
+    }
+    
+    const apartment = this.apartmentRepo.findByName(this.params.value || "");
     if (!apartment) {
       return this.apartmentNotFoundMessage();
     }
@@ -29,6 +46,7 @@ export class AddPaymentCommand implements AgentCommand {
     const reservation = this.reservationRepo.findActiveByApartmentId(
       apartment.id,
     );
+
     if (!reservation) {
       return this.noActiveReservationMessage(apartment.name);
     }
@@ -75,11 +93,11 @@ export class AddPaymentCommand implements AgentCommand {
   }
 
   private apartmentNotFoundMessage(): string {
-    return `❌ Apartamento "${this.params.apartmentName}" não encontrado`;
+    return `❌ Apartamento "${this.params.value}" não encontrado`;
   }
 
   private noActiveReservationMessage(apartmentName: string): string {
-    return `❌ Nenhuma reserva ativa encontrada para o apartamento ${apartmentName}`;
+    return `❌ Nenhuma reserva ativa encontrada para o apartamento ${apartmentName} \n ou reserva com situação inválida para pagamento.`;
   }
 
   private noCashboxMessage(): string {

@@ -33,14 +33,7 @@ export function useGetReservations({
 
   return useQuery({
     queryKey: [
-      "reservations",
-      page,
-      limit,
-      search,
-      startDate,
-      endDate,
-      situation,
-      type,
+      "reservations"
     ],
     queryFn: async () => {
       const response = await fetchWithAuth(

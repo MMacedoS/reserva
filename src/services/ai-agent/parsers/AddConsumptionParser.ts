@@ -7,7 +7,8 @@ import { AddConsumptionCommand } from "../commands/AddConsumptionCommand";
 
 export class AddConsumptionParser implements CommandParser {
   private readonly pattern =
-    /^(adicionar|add|adicione)\s+(consumo|produto|\d)/i;
+  /^(adicionar|add|adicione)\s+(?!pagamento\b|um\s+pagamento\b)/i;
+
   private hooks: AgentHooks;
 
   constructor(hooks: AgentHooks, _context?: any) {
@@ -37,37 +38,96 @@ export class AddConsumptionParser implements CommandParser {
   }
 
   private extractApartment(input: string): string | null {
-    const match = input.match(
-      /(?:apartamento|apto\.?|apt\.?|para\s+o\s+apartamento|para\s+o\s+apt|no\s+apartamento|no\s+apt)\s+(\d+|[a-z0-9]+)/i,
-    );
-    return match ? match[1] : null;
+    const text = input
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+
+    const patterns = [
+      /(?:apartamento|apto|apt)\s*(?:numero|nº|n)?\s*(\d{1,4}|[a-z0-9]+)/i,
+      /(?:para|no|do|da)\s+(?:apartamento|apto|apt)\s*(\d{1,4}|[a-z0-9]+)/i,
+    ];
+
+    for (const pattern of patterns) {
+      const match = text.match(pattern);
+      if (match) return match[1];
+    }
+
+    const unsafeWords =
+      /(dias?|noites?|valor|reais?|real|diaria|diaria|quantidade|por)/;
+
+    if (!unsafeWords.test(text)) {
+      const numMatch = text.match(/\b(\d{1,4})\b/);
+      if (numMatch) return numMatch[1];
+    }
+
+    return null;
   }
 
   private extractProductInfo(
     input: string,
   ): { name: string; quantity: number } | null {
-    const match1 = input.match(
-      /(\d+)\s+([a-záéíóúãõâêôç\s]+?)(?:\s+para|\s+no|\s+apartamento|\s+apt|$)/i,
+    let text = input
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    // 🔥 Remove verbos de ação
+    text = text.replace(/\b(adicione|add|adicionar|coloque|incluir)\b/g, "").trim();
+
+    // 🔁 Converte numeros por extenso → numero
+    text = this.normalizeVerbalNumbers(text);
+
+    /**
+     * Agora o texto fica algo como:
+     * "2 amstel apartamento 05"
+     */
+
+    const match = text.match(
+      /\b(\d+)\s+([a-z]+(?:\s+[a-z]+)*)\s+(?:no|na|para|apartamento|apt)\b/i,
     );
 
-    if (match1) {
-      return {
-        quantity: parseInt(match1[1], 10),
-        name: match1[2].trim(),
-      };
-    }
+    if (!match) return null;
 
-    const match2 = input.match(
-      /(?:adicionar|add|adicione)\s+([a-záéíóúãõâêôç\s]+?)\s+(\d+)/i,
-    );
-
-    if (match2) {
-      return {
-        name: match2[1].trim(),
-        quantity: parseInt(match2[2], 10),
-      };
-    }
-
-    return null;
+    return {
+      quantity: Number(match[1]),
+      name: match[2].trim(),
+    };
   }
+
+  private normalizeVerbalNumbers(text: string): string {
+    const map: Record<string, string> = {
+      um: "1",
+      uma: "1",
+      dois: "2",
+      duas: "2",
+      tres: "3",
+      quatro: "4",
+      cinco: "5",
+      seis: "6",
+      sete: "7",
+      oito: "8",
+      nove: "9",
+      dez: "10",
+      onze: "11",
+      doze: "12",
+      treze: "13",
+      quatorze: "14",
+      quinze: "15",
+      dezesseis: "16",
+      dezessete: "17",
+      dezoito: "18",
+      dezenove: "19",
+    };
+
+    for (const [word, num] of Object.entries(map)) {
+      const regex = new RegExp(`\\b${word}\\b`, "gi");
+      text = text.replace(regex, num);
+    }
+
+    return text;
+  }
+
 }

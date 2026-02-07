@@ -29,15 +29,10 @@ export function useSaveReservation() {
       });
 
       if (!response.ok) {
-        const errorBody = await response.json();
-        const errorMessage =
-          errorBody.data || errorBody.message || "Erro ao salvar reserva";
-        showAutoDismissAlert({
-          message: "Falha ao salvar",
-          description: errorMessage,
-          duration: 5000,
-        });
-        throw new Error(errorMessage);
+        const body = await response.json().catch(() => ({}));
+        throw new Error(
+          body?.data.message,
+        );
       }
 
       const json = await response.json();
@@ -48,10 +43,21 @@ export function useSaveReservation() {
       queryClient.invalidateQueries({ queryKey: ["accommodations"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard-checkout-today"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard-checkin-today"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-guests"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-daily-revenue"] });
+      queryClient.invalidateQueries({ queryKey: ["apartments", 1] });
+      queryClient.invalidateQueries({ queryKey: ["reservations", "available"] });
 
       showAutoDismissAlert({
         message: "Reserva salva com sucesso!",
         description: "A lista de reservas foi atualizada.",
+        duration: 3000,
+      });
+    },
+    onError: (error) => {
+      showAutoDismissAlert({
+        message: "Erro ao Tentar salvar reserva",
+        description: error.message,
         duration: 3000,
       });
     },

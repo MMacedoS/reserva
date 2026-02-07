@@ -69,6 +69,7 @@ export interface AgentHooks {
 export interface CreateReservationParams {
   apartmentName: string;
   customerName: string;
+  customerCode?: string;
   checkin?: string;
   checkout?: string;
   amount?: number;
@@ -92,7 +93,8 @@ export interface QueryReservationParams {
 }
 
 export interface CheckinReservationParams {
-  apartmentName: string;
+  value?: string;
+  key?: string;
 }
 
 export interface CheckoutReservationParams {
@@ -104,7 +106,8 @@ export interface ConfirmReservationParams {
 }
 
 export interface AddPaymentParams {
-  apartmentName: string;
+  key?: string;
+  value?: string;
   amount: number;
   method: string;
 }

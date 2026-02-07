@@ -23,8 +23,20 @@ export class ReservationRepository {
     return (
       reservations.find(
         (reservation: any) =>
-          reservation.id === reservationId ||
-          reservation.code?.toString() === reservationId,
+          reservation.code == reservationId,
+      ) || null
+    );
+  }
+
+  findByIdWithStatus(reservationId: string): any | null {
+    const reservations = this.reservationsData?.data?.data || [];
+
+    return (
+      reservations.find(
+        (reservation: any) =>
+          reservation.code == reservationId &&
+          (reservation.situation === "Hospedada" ||
+            reservation.situation === "Confirmada"),
       ) || null
     );
   }

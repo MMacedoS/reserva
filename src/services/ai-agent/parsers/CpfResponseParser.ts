@@ -7,7 +7,7 @@ import type { AgentContext } from "../types/AgentContext";
 import { CreateReservationCommand } from "../commands/CreateReservationCommand";
 
 export class CpfResponseParser implements CommandParser {
-  private readonly pattern = /^(?:cpf\s*)?(\d{3}\.?\d{3}\.?\d{3}-?\d{2})$/i;
+  private readonly pattern = /^\d+$/;
   private hooks: AgentHooks;
   private context: AgentContext;
 
@@ -18,28 +18,28 @@ export class CpfResponseParser implements CommandParser {
 
   canHandle(input: string): boolean {
     const pending = this.context.getPendingCommand();
+
     return (
       this.pattern.test(input.trim()) &&
       pending !== null &&
-      pending.type === "create_reservation_cpf"
+      pending.type === "create_reservation_code"
     );
   }
 
   parse(input: string): AgentCommand | null {
-    const match = input.trim().match(this.pattern);
-    if (!match) return null;
-
-    const cpf = match[1];
+    const code = Number(input.trim());
     const pending = this.context.getPendingCommand();
 
-    if (!pending || pending.type !== "create_reservation_cpf") return null;
+    if (!pending || pending.type !== "create_reservation_code") {
+      return null;
+    }
 
     this.context.clearPendingCommand();
 
     return new CreateReservationCommand(
       {
         apartmentName: pending.data.apartmentName,
-        customerName: cpf,
+        customerName: String(code), 
         checkin: pending.data.checkin,
         checkout: pending.data.checkout,
         amount: pending.data.amount,

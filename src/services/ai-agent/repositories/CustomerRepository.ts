@@ -37,6 +37,18 @@ export class CustomerRepository {
     );
   }
 
+  findByCode(code: any): any | null {
+    const customers = this.customersData?.data?.data || [];
+    const cleanCode = code;
+
+    return (
+      customers.find((customer: any) => {
+        const customerCode = customer.code;
+        return customerCode == cleanCode;
+      }) || null
+    );
+  }
+
   getAll(): any[] {
     return this.customersData?.data?.data || [];
   }

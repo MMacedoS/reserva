@@ -21,8 +21,6 @@ export class ConfirmReservationCommand implements AgentCommand {
       this.params.reservationId,
     );
 
-    console.log(reservationById);
-
     if (reservationById) {
       return this.performConfirmation(reservationById);
     }

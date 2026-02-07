@@ -1,5 +1,6 @@
 export interface Customer {
   id?: string;
+  code?: string;
   name: string;
   email?: string;
   social_name?: string;
@@ -31,6 +32,7 @@ export interface Customer {
 
 export type CustomerRequest = {
   id?: string;
+  code?: string;
   name: string;
   email?: string;
   social_name?: string;

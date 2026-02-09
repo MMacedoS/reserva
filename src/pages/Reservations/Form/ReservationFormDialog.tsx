@@ -183,7 +183,7 @@ export function ReservationFormDialog({
   }, [checkIn]);
 
   useEffect(() => {
-    if (reservation) {
+    if (open && reservation) {
       form.reset({
         id: reservation.id,
         customer_id: reservation.customer?.id || "",
@@ -202,18 +202,20 @@ export function ReservationFormDialog({
       });
       return;
     }
-    form.reset({
-      customer_id: "",
-      apartment_ids: [],
-      check_in: dataInicialPadrao,
-      check_out: dataFinalPadrao,
-      guests: 1,
-      amount: 0,
-      status: "Reservada",
-      type: "diaria",
-      notes: "",
-    });
-  }, [reservation, form]);
+    if (open && !reservation) {
+      form.reset({
+        customer_id: "",
+        apartment_ids: [],
+        check_in: dataInicialPadrao,
+        check_out: dataFinalPadrao,
+        guests: 1,
+        amount: 0,
+        status: "Reservada",
+        type: "diaria",
+        notes: "",
+      });
+    }
+  }, [open, reservation?.id]);
 
   const onSubmit: SubmitHandler<FormData> = async (data) => {
     if (!isEdit && data.apartment_ids.length > 1) {

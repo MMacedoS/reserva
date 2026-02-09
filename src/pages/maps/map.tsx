@@ -20,6 +20,7 @@ import {
   AlertDialogContent,
   AlertDialogHeader,
   AlertDialogTitle,
+  AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogCancel,
 } from "@/components/ui/alert-dialog";
@@ -322,6 +323,9 @@ const Map = () => {
         <AlertDialogContent className="max-w-2xl">
           <AlertDialogHeader>
             <AlertDialogTitle>Detalhes da Reserva</AlertDialogTitle>
+            <AlertDialogDescription>
+              Informações completas sobre a reserva selecionada
+            </AlertDialogDescription>
           </AlertDialogHeader>
 
           {selectedReservation && (

@@ -111,7 +111,7 @@ export default function CalendarReservation({
         return (
           <Badge
             key={reservation.id || index}
-            className={`absolute text-[11px] border-2 flex items-center justify-center text-white shadow-md rounded-md z-10 hover:z-20 transition-all cursor-pointer truncate px-2 ${colorClass}`}
+            className={`absolute text-[11px] border-2 flex items-center justify-center text-white shadow-md rounded-md z-1 hover:z-20 transition-all cursor-pointer truncate px-2 ${colorClass}`}
             style={{
               left: `${left}px`,
               width: `${width}px`,

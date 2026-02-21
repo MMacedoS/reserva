@@ -5,6 +5,7 @@ export const environment = {
   appVersion: "1.1.2",
   currentYear: "2026",
 };
+
 // export const environment = {
 //   production: false,
 //   apiUrl: "https://localhost:8443",

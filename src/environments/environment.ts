@@ -1,7 +1,7 @@
 export const environment = {
   production: true,
-  apiUrl: "https://api.encantodasaguasquentes.com.br",
-  apiVersion: "api/v1",
+  apiUrl: process.env.apiUrl,
+  apiVersion: process.env.apiVersion,
   appVersion: "1.1.2",
   currentYear: "2026",
 };

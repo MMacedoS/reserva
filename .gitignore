@@ -68,3 +68,4 @@ tmp/
 dev-dist
 sw.js
 workbox-*.js
+src/environments/environment.ts

@@ -1,8 +1,8 @@
 export const environment = {
   production: true,
-  apiUrl: "https://api.belavistapousada.com.br",
+  apiUrl: "https://api.encantodasaguasquentes.com.br",
   apiVersion: "api/v1",
-  appVersion: "1.1.2",
+  appVersion: "1.1.5",
   currentYear: "2026",
 };
 

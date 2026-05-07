@@ -3,6 +3,7 @@ import { environment } from "@/environments/environment";
 import { useApi } from "@/hooks/useApi";
 import type { PaymentRequest } from "@/http/types/payments/Payment";
 import { getCashboxByUserId } from "../cashbox/getCashboxByUserId";
+import { queryKeys } from "@/lib/queryKeys";
 
 export function useProcessPayment() {
   const { fetchWithAuth } = useApi();
@@ -34,35 +35,32 @@ export function useProcessPayment() {
       return response.json();
     },
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["payments"] });
-      queryClient.invalidateQueries({ queryKey: ["sales"] });
-      queryClient.invalidateQueries({
-        queryKey: ["cashbox", variables.cashbox_id],
-      });
+      // Invalidações específicas
+      queryClient.invalidateQueries({ queryKey: queryKeys.payments.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.sales.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.cashbox.detail(variables.cashbox_id) });
 
+      // Invalidações condicionais
       if (variables.sale_id) {
-        queryClient.invalidateQueries({
-          queryKey: ["payments-by-sale", variables.sale_id],
-        });
+        queryClient.invalidateQueries({ queryKey: queryKeys.payments.bySale(variables.sale_id) });
       }
 
       if (variables.reservation_id) {
-        queryClient.invalidateQueries({
-          queryKey: ["reservations", variables.reservation_id, "payments"],
+        queryClient.invalidateQueries({ 
+          queryKey: queryKeys.reservations.detail(variables.reservation_id) 
         });
-        queryClient.invalidateQueries({
-          queryKey: ["reservations", variables.reservation_id],
-        });
+        queryClient.invalidateQueries({ queryKey: queryKeys.reservations.all });
       }
-      queryClient.invalidateQueries({ queryKey: ["accommodations"] });
-      queryClient.invalidateQueries({ queryKey: ["dashboard-daily-revenue"] });
-      queryClient.invalidateQueries({ queryKey: ["reservations"] });
-      queryClient.invalidateQueries({ queryKey: ["dashboard-checkout-today"] });
-      queryClient.invalidateQueries({ queryKey: ["dashboard-checkin-today"] });
-      queryClient.invalidateQueries({ queryKey: ["dashboard-guests"] });
-      queryClient.invalidateQueries({ queryKey: ["dashboard-daily-revenue"] });
-      queryClient.invalidateQueries({ queryKey: ["apartments", 1] });
-      queryClient.invalidateQueries({ queryKey: ["reservations", "available"] });
+
+      // Invalidar dashboard inteiro (sem duplicação)
+      queryClient.invalidateQueries({ 
+        queryKey: queryKeys.dashboard.all,
+        refetchType: 'all' 
+      });
+
+      // Invalidar acomodações e apartamentos
+      queryClient.invalidateQueries({ queryKey: queryKeys.accommodations.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.apartments.all });
 
       refetchCashbox();
     },
